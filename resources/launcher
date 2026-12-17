@@ -1,11 +1,4 @@
 #!/bin/bash
 set -eu
 root="$HOME/.local/share/freehand-hyperneuralese"
-python="$root/venv/bin/python"
-case ${1-} in
-    login|logout) exec "$root/venv/bin/freehand" "$@" ;;
-    dots) shift; exec "$python" -IB "$root/gravity_dots.py" "$@" ;;
-    icons) shift; exec "$python" -IB "$root/icon_studies.py" "$@" ;;
-    hn) shift; exec "$root/bin/hn" "$@" ;;
-    *) exec "$python" -IB "$root/launch.py" "$@" ;;
-esac
+exec python3 -IB "$root/runner.py" "$@"

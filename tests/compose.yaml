@@ -1,0 +1,14 @@
+name: hyperhand-contribution-tests
+services:
+  tests:
+    image: hyperhand-contribution-tests:python-${TEST_PYTHON_VERSION:-3.12}
+    build:
+      context: docker
+      args:
+        PYTHON_VERSION: ${TEST_PYTHON_VERSION:-3.12}
+    volumes:
+      - ..:/src:ro
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true

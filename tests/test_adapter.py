@@ -1,4 +1,6 @@
 import sys
+import subprocess
+import tempfile
 from pathlib import Path
 import unittest
 from types import SimpleNamespace
@@ -61,3 +63,80 @@ class Adapter(unittest.TestCase):
             frame = block.build()
             self.assertEqual(len(frame.renderables), 18)
             self.assertIn(night_grips.banner_frame(12, False)[8].plain, frame.renderables[8].plain)
+
+    def test_native_say_sanitizes_local_review_output(self):
+        from freehand import ui
+        app = SimpleNamespace(renderer=Mock())
+        ui.Interactive.say(app, 'review \x1b]52;c;clipboard\x07 safe \x1b[2J')
+        shown = app.renderer.info.call_args.args[0].plain
+        self.assertNotIn('\x1b', shown)
+        self.assertNotIn('\x07', shown)
+
+    def test_custom_banner_sanitizes_model_plan_and_path(self):
+        from freehand import ui
+        import hn_globe
+        import icon_studies
+        with patch.object(icon_studies, 'CHOICE') as choice, patch.object(ui.Interactive, 'print_banner'), \
+                patch('axis_spin.animate'), patch.object(ui, 'plan_text', return_value='Using \x1b[2J plan'), \
+                patch.object(ui, 'short_path', return_value='project \x1b]52;c;evil\x07'):
+            choice.read_text.return_value = 'night:1'
+            hn_globe.install(ui)
+            app = SimpleNamespace(agent=SimpleNamespace(cfg={'model': 'model \x1b[2J'}), cwd=Path.cwd(),
+                                  renderer=SimpleNamespace(p=ui.style.PALETTES['dark']))
+            console = Mock(width=160, height=32)
+            ui.Interactive.print_banner(app, console)
+            frame = console.print.call_args.args[0].build()
+            for row in frame.renderables:
+                self.assertNotIn('\x1b', row.plain)
+                self.assertNotIn('\x07', row.plain)
+
+    def test_configured_adapter_preserves_native_dispatch_and_shared_auth(self):
+        # Patches are process-local; do not leak configured UI methods into other tests.
+        code = r"""
+import os,sys
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock
+sys.path.insert(0, sys.argv[1])
+import launch
+from freehand import cli,ui
+from freehand.runtime import auth
+home=Path(sys.argv[2]); standard=home/'signin'
+os.environ['FREEHAND_HOME']=str(standard)
+launch.PROFILE=home/'profile'
+native_command=Mock(return_value='native')
+native_compose=Mock(return_value=('plain text',[],[],[]))
+native_print=Mock(return_value=17)
+ui.Interactive.command=native_command
+ui.Interactive.compose=native_compose
+cli.run_print=native_print
+launch.configure()
+assert auth.Store().root==standard
+assert auth.Store(home/'explicit').root==home/'explicit'
+assert os.environ['FREEHAND_HOME']==str(launch.PROFILE)
+assert '/hnfix' in ui.COMMANDS and '/hnfix' in ui.NEEDS_ARG
+app=Mock()
+assert ui.Interactive.command(app,'/status')=='native'
+native_command.assert_called_once_with(app,'/status')
+ui.Interactive.command(app,'/hn')
+assert '/hnfix' in app.say.call_args.args[0]
+assert ui.Interactive.compose(app,'input')==('plain text',[],[],[])
+assert cli.run_print('ordinary task')==17
+native_print.assert_called_once_with('ordinary task')
+assert cli.run_print('/hnfix src')==2
+assert cli.cmd_update(None)==2
+assert not (standard/'auth.json').exists()
+"""
+        with tempfile.TemporaryDirectory() as home:
+            subprocess.run([sys.executable, '-IB', '-c', code,
+                            str(Path(__file__).resolve().parents[1] / 'adapter'), home], check=True,
+                           capture_output=True, text=True)
+
+    def test_unknown_freehand_version_is_rejected_before_patching(self):
+        import freehand
+        from freehand.runtime import auth
+        store = auth.Store
+        with patch.object(freehand, '__version__', '99.0'), patch.dict('os.environ'):
+            with self.assertRaisesRegex(SystemExit, 'Unsupported Freehand'):
+                launch.configure()
+        self.assertIs(auth.Store, store)

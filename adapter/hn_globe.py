@@ -61,7 +61,7 @@ def install(ui, spin=False):
         from axis_spin import rich_frame, animate
 
     def welcome(app, c):
-        plan = ui.plan_text(app.agent).split(' · Manage')[0].removeprefix('Using ')
+        plan = ui.clean(ui.plan_text(app.agent)).split(' · Manage')[0].removeprefix('Using ')
         phase = 12
         def set_phase(n):
             nonlocal phase
@@ -80,13 +80,13 @@ def install(ui, spin=False):
             side = c.width >= width + 32 and c.height >= len(drawing) + 4
             room = max(2, c.width - 3 - (width + gap if side else 0))
             cfg = app.agent.cfg
-            provider = str(cfg.get('provider') or 'openai-responses')
-            parts = [str(cfg.get('model')), str(cfg.get('reasoning_effort'))]
+            provider = ui.clean(str(cfg.get('provider') or 'openai-responses'))
+            parts = [ui.clean(str(cfg.get('model'))), ui.clean(str(cfg.get('reasoning_effort')))]
             extra = ([provider] if provider != 'openai-responses' else []) + [plan]
             while extra and ui.tui.get_cwidth(' · '.join(parts + extra)) > room:
                 extra.pop()
             about = Text(' · '.join(parts + extra), style='dim')
-            where = ui.short_path(app.cwd)
+            where = ui.clean(ui.short_path(app.cwd))
             if ui.tui.get_cwidth(where) > room:
                 where = '…' + ui.tui.cells(where, ui.tui.get_cwidth(where) - room + 1, ui.tui.get_cwidth(where))
             label = ui.brand.banner(palette, ui.__version__, [about, Text(where, style='dim')], drawn=False)

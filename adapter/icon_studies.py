@@ -143,7 +143,11 @@ from pathlib import Path
 from rich.style import Style
 from rich.text import Text
 
-CHOICE = Path(__file__).resolve().with_name('selected-icon')
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from compatibility import DATA_ROOT
+
+CHOICE = DATA_ROOT / 'selected-icon'
 
 
 def cells(index, light=False):
@@ -219,7 +223,7 @@ def main():
         if opt.number not in (None, 4) or opt.set or opt.reset:
             parser.error('Use icons 4 --spin to preview without changing the active icon.')
         import sys
-        sys.path.insert(0, str(CHOICE.parent))
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
         from axis_spin import preview
         return preview(opt.light, opt.hand or selection()[1])
     if opt.reset:

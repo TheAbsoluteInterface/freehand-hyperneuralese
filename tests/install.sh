@@ -27,6 +27,10 @@ test "$(type -t hyperhand)" = file
 test "$(type -t freehand)" = file
 freehand-hyperneuralese --hn-help | grep -F 'Hyper Neuralese'
 hyperhand login --help >/dev/null
+if hyperhand update > "$tmp/update.log" 2>&1; then exit 1; fi
+grep -F 'python3 install.py --upgrade' "$tmp/update.log"
+if python3 install.py --rollback --acknowledge-data-risk > "$tmp/no-fallback.log" 2>&1; then exit 1; fi
+grep -F 'No software fallback' "$tmp/no-fallback.log"
 hyperhand --help | grep -F 'Hyper Neuralese'
 hyperhand -p /hn | grep -F '/hnfix'
 hyperhand hn --help | grep group
@@ -37,9 +41,8 @@ root="$HOME/.local/share/freehand-hyperneuralese"
 test -f "$root/profile/commands/hyper-neuralese.md"
 hyperhand icons --set 2
 cp "$root/selected-icon" "$tmp/selection"
-# Simulate an existing installation with only the original long executable.
+# Restore a missing short link without recreating the environment or changing the profile.
 rm "$HOME/.local/bin/hyperhand"
-sed -i 's/hyperhand hn/freehand hyperneuralese hn/' "$root/launch.py"
 printf 'keep me' > "$root/profile/test-session"
 python3 install.py --upgrade
 python3 install.py --upgrade
@@ -52,7 +55,8 @@ hyperhand icons --reset
 (cd "$tmp" && printf 'store,price,qty\nA,1.005,1\nA,2.50,2\n' > ledger.csv &&
  hyperhand hn group ledger.csv store report.csv --sum 'total=price*qty' --round 2 half-even --verify && grep -q '6.00' report.csv)
 test "$(cat "$root/selected-icon")" = 'night:1'
-"$root/venv/bin/python" -m unittest discover -s tests -q
+release=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["active"])' "$root/.release-state.json")
+"$root/$release/venv/bin/python" -B -m unittest discover -s tests -q
 python3 install.py --uninstall
 cmp "$HOME/.bashrc" "$tmp/before"
 test ! -e "$root"

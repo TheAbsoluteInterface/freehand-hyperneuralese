@@ -1,4 +1,4 @@
-"""Hyper Neuralese for Freehand 0.1.3. Changes apply only to this process."""
+"""Hyper Neuralese for the maintainer-approved Freehand. Process-local patches only."""
 from pathlib import Path
 import os
 import re
@@ -6,7 +6,10 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parent
-PROFILE = ROOT / 'profile'
+sys.path.insert(0, str(ROOT))
+from compatibility import DATA_ROOT, FREEHAND_VERSION
+
+PROFILE = DATA_ROOT / 'profile'
 HELP = '''Hyper Neuralese · v2 preview   ≧ ω ≦
 Chat normally. Compact v1.1 defaults are on. Clear grouped CSV/JSON tasks get the local v2 verification hint automatically.
 /hn                         show this help locally
@@ -40,7 +43,7 @@ def optimize(text):
 
 def brief(cwd, package, task):
     """Keep discovery in a child with its own cwd, not the UI thread's directory."""
-    args = [str(ROOT / 'bin/hn'), 'brief', '--run']
+    args = [str(DATA_ROOT / 'bin/hn'), 'brief', '--run']
     if (cwd / 'README.md').is_file():
         args.extend(['--include', 'README.md'])
     args.extend(['--', package])
@@ -86,11 +89,13 @@ def configure(spin=False):
     if standard_home == PROFILE.resolve():
         raise SystemExit('Launch outside the existing Hyper Neuralese session.')
     os.environ['FREEHAND_HOME'] = str(PROFILE)
-    os.environ['PATH'] = str(ROOT / 'bin') + os.pathsep + os.environ.get('PATH', os.defpath)
+    os.environ['PATH'] = str(DATA_ROOT / 'bin') + os.pathsep + os.environ.get('PATH', os.defpath)
     os.environ['HN_SCOPE'] = 'freehand-hyperneuralese'
     import freehand
-    if freehand.__version__ != '0.1.3':
-        raise SystemExit('Hyper Neuralese needs a compatibility check for this Freehand version. Use plain freehand.')
+    if freehand.__version__ != FREEHAND_VERSION:
+        raise SystemExit(f'Unsupported Freehand {freehand.__version__}; this adapter needs {FREEHAND_VERSION}. '
+                         'Close Hyperhand and inspect python3 install.py --status and the README recovery instructions. '
+                         'Do not upgrade private packages independently.')
     from freehand.runtime import auth
     # Use Freehand's own locked credential refresh; no copied tokens or fragile auth.json symlink.
     Standard = auth.Store
@@ -119,7 +124,7 @@ def configure(spin=False):
         if name == '/hnfix':
             return fix(app, rest)
         if name in ('/login', '/logout'):
-            return app.say('Shared sign-in: manage it from plain freehand.', 'warn')
+            return app.say('Shared sign-in: use hyperhand login or hyperhand logout in a separate terminal.', 'warn')
         return native_command(app, text)
 
     def compose(app, text):
@@ -150,7 +155,8 @@ def configure(spin=False):
     cli.run_print = run_print
     cli.run_interactive = run_interactive
     def manage_elsewhere(*_):
-        print('Manage the shared sign-in or installation with plain freehand.', file=sys.stderr)
+        print('Use hyperhand login/logout for shared sign-in. To update, close Hyperhand and run '
+              'git pull --ff-only && python3 install.py --upgrade from your checkout.', file=sys.stderr)
         return 2
     cli.cmd_login = cli.cmd_logout = cli.cmd_update = manage_elsewhere
     return cli
