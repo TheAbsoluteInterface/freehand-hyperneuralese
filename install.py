@@ -6,6 +6,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import stat
@@ -93,10 +94,15 @@ def read_state():
     if STATE.is_symlink():
         raise SystemExit('Release state must not be a symlink.')
     if not STATE.exists():
+        if (ROOT / 'runner.py').exists() and COMMAND.read_bytes() == (SOURCE / 'resources/launcher').read_bytes():
+            raise SystemExit('Missing managed release state. Check the installation before proceeding.')
         return {'schema': 1, 'active': '.', 'previous': None, 'backup': None}
     state = json.loads(STATE.read_text())
     if (not isinstance(state, dict) or state.get('schema') != 1 or not dispatch.valid_release(state.get('active'))
-            or state.get('previous') is not None and not dispatch.valid_release(state['previous'])):
+            or state.get('previous') is not None and not dispatch.valid_release(state['previous'])
+            or state.get('previous') == state['active']
+            or state.get('backup') is not None and not (isinstance(state['backup'], str) and
+                re.fullmatch(r'recovery/before-upgrade-[a-zA-Z0-9_-]+', state['backup']))):
         raise SystemExit('Invalid managed release state. Nothing changed.')
     return state
 
@@ -179,11 +185,24 @@ def release_id(manifest):
 
 
 def verify_files(path, manifest):
+    if (not isinstance(manifest, dict) or release_id(manifest) != path.name
+            or not isinstance(manifest.get('files'), dict) or 'launch.py' not in manifest['files']
+            or (path / 'manifest.json').is_symlink() or (path / 'hn').is_symlink()):
+        raise SystemExit('Invalid release manifest. Nothing overwritten.')
     for name, digest in manifest['files'].items():
+        if not re.fullmatch(r'(?:hn/)?[a-zA-Z0-9_]+\.py|LICENSE', name):
+            raise SystemExit('Invalid managed file name.')
         target = path / name
         if (target.is_symlink() or not target.is_file()
                 or hashlib.sha256(target.read_bytes()).hexdigest() != digest):
             raise SystemExit(f'Managed software changed: {target}. Back it up before upgrading.')
+
+
+def verify_release(path):
+    manifest = path / 'manifest.json'
+    if manifest.is_symlink():
+        raise SystemExit('Symlinked release manifest.')
+    verify_files(path, json.loads(manifest.read_text()))
 
 
 def smoke(path):
@@ -211,7 +230,7 @@ def prepare_release(manifest, protected=()):
     if (ROOT / 'releases').is_symlink() or path.is_symlink():
         raise SystemExit('Release storage must not be symlinked.')
     if path.exists():
-        if (path / 'manifest.json').is_file():
+        if (path / 'manifest.json').is_file() and not (path / 'manifest.json').is_symlink():
             actual = json.loads((path / 'manifest.json').read_text())
             if actual != manifest:
                 raise SystemExit('Unexpected release manifest. Nothing overwritten.')
@@ -220,10 +239,14 @@ def prepare_release(manifest, protected=()):
             return name
         if name in protected:
             raise SystemExit('Active or fallback release is incomplete. Nothing removed.')
-        # An interrupted preparation never becomes active and can be retried.
+        # Only resume a staging directory created for this exact fingerprint.
+        marker = path / '.preparing'
+        if marker.is_symlink() or not marker.is_file() or marker.read_text() != path.name:
+            raise SystemExit('Unrecognized release directory. Nothing removed.')
         shutil.rmtree(path)
     path.mkdir(parents=True)
     try:
+        (path / '.preparing').write_text(path.name)
         # Build at its final location: venv console scripts contain absolute shebangs.
         venv.create(path / 'venv', with_pip=True)
         subprocess.run([path / 'venv/bin/python', '-Im', 'pip', 'install', '--disable-pip-version-check',
@@ -232,8 +255,10 @@ def prepare_release(manifest, protected=()):
             target = path / filename
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, target)
+        verify_files(path, manifest)
         smoke(path)
         atomic_write(path / 'manifest.json', json.dumps(manifest, indent=2).encode())
+        (path / '.preparing').unlink()
     except BaseException:
         shutil.rmtree(path)
         raise
@@ -241,18 +266,26 @@ def prepare_release(manifest, protected=()):
 
 
 def bootstrap_files():
-    result = {COMMAND: (SOURCE / 'resources/launcher').read_bytes(),
-              STAMP: (SOURCE / 'resources/launcher').read_bytes(),
-              ROOT / 'runner.py': (SOURCE / 'resources/runner.py').read_bytes(),
+    result = {ROOT / 'runner.py': (SOURCE / 'resources/runner.py').read_bytes(),
               ROOT / 'bin/hn': (SOURCE / 'resources/hn').read_bytes()}
     hook = ROOT / 'konsole.bash'
     if (not hook.exists() or not hook.is_symlink() and hashlib.sha256(hook.read_bytes()).hexdigest()
             in (LEGACY_HOOK_HASH, hashlib.sha256((SOURCE / 'resources/konsole.bash').read_bytes()).hexdigest())):
         result[hook] = (SOURCE / 'resources/konsole.bash').read_bytes()
+    # Publish the user-visible launcher last, after all of its dependencies exist.
+    result[STAMP] = result[COMMAND] = (SOURCE / 'resources/launcher').read_bytes()
     return result
 
 
-def activate(state):
+def committed(state):
+    # An interrupt can arrive immediately after os.replace has committed the pointer.
+    try:
+        return STATE.exists() and json.loads(STATE.read_bytes()) == state
+    except (OSError, ValueError):
+        return False
+
+
+def activate(state, *, fresh=False):
     """Replace bootstrap files under the lock, commit the software pair with ONE atomic state write."""
     before = {}
     linked = False
@@ -260,6 +293,16 @@ def activate(state):
         for path, content in bootstrap_files().items():
             if path.is_symlink():
                 raise SystemExit(f'Refusing to replace a symlink: {path}')
+            if path == COMMAND and not fresh:
+                if not path.is_file() or path.read_bytes() != before[STAMP][0]:
+                    raise SystemExit('Launcher changed during preparation. Nothing overwritten.')
+            if path == COMMAND and fresh:
+                # Exclusive creation: another installer may have populated ~/.local/bin during pip.
+                with path.open('xb') as launcher:
+                    before[path] = None
+                    launcher.write(content)
+                    os.fchmod(launcher.fileno(), 0o700)
+                continue
             before[path] = (path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) if path.exists() else None
             atomic_write(path, content, 0o700 if path in (COMMAND, ROOT / 'bin/hn') else 0o600)
         if not owned_link():
@@ -267,6 +310,8 @@ def activate(state):
             linked = True
         write_state(state)  # commit point; no fallible activation work follows
     except BaseException:
+        if committed(state):
+            raise
         for path, previous in reversed(list(before.items())):
             if previous is None:
                 path.unlink(missing_ok=True)
@@ -289,29 +334,36 @@ def snapshot():
             raise SystemExit('Profile is symlinked; back it up and resolve it before upgrading.')
         if profile.exists():
             shutil.copytree(profile, path / 'profile', symlinks=True)
+        if (ROOT / 'selected-icon').is_symlink():
+            raise SystemExit('Icon selection must not be a symlink.')
         if (ROOT / 'selected-icon').is_file():
             shutil.copyfile(ROOT / 'selected-icon', path / 'selected-icon')
+        (path / '.managed-snapshot').write_text(path.name)
         return str(path.relative_to(ROOT))
     except BaseException:
         shutil.rmtree(path)
         raise
 
 
-def prune(state):
-    """Only discard retired, installer-created environments/snapshots after activation succeeds."""
-    keep = {state['active'], state.get('previous')}
-    releases = ROOT / 'releases'
-    for path in releases.iterdir():
-        if ('releases/' + path.name not in keep and dispatch.valid_release('releases/' + path.name)
-                and not path.is_symlink() and (path / 'manifest.json').is_file()):
+def prune(old, state):
+    """Retire only the previous recorded fallback and snapshot, never scan by glob."""
+    retired = old.get('previous')
+    if retired and retired not in (state['active'], state['previous']):
+        if retired == '.':
+            legacy = ROOT / 'venv'
+            if not legacy.is_symlink() and (legacy / 'pyvenv.cfg').is_file():
+                shutil.rmtree(legacy)
+        else:
+            path = release_path(retired)
+            verify_release(path)
             shutil.rmtree(path)
-    if '.' not in keep and (ROOT / 'venv').is_dir() and not (ROOT / 'venv').is_symlink():
-        shutil.rmtree(ROOT / 'venv')  # legacy code files may remain, but no extra legacy environment
-    recovery = ROOT / 'recovery'
-    if recovery.is_dir() and not recovery.is_symlink():
-        for path in recovery.glob('before-upgrade-*'):
-            if str(path.relative_to(ROOT)) != state.get('backup') and path.is_dir() and not path.is_symlink():
-                shutil.rmtree(path)
+    backup = old.get('backup')
+    if backup and backup != state['backup']:
+        path = ROOT / backup
+        marker = path / '.managed-snapshot'
+        if (not path.parent.is_symlink() and not path.is_symlink() and not marker.is_symlink()
+                and marker.is_file() and marker.read_text() == path.name):
+            shutil.rmtree(path)
 
 
 def finish():
@@ -328,6 +380,7 @@ def install():
         raise SystemExit('Existing launcher or installation found. Nothing overwritten.')
     check_name()
     ROOT.mkdir(parents=True)
+    state = None
     try:
         with maintenance():
             name = prepare_release(target_manifest())
@@ -339,9 +392,11 @@ def install():
                 shutil.copyfile(SOURCE / 'resources' / src, target)
             (ROOT / 'selected-icon').write_text('night:1\n')
             COMMAND.parent.mkdir(parents=True, exist_ok=True)
-            activate({'schema': 1, 'active': name, 'previous': None, 'backup': None})
+            state = {'schema': 1, 'active': name, 'previous': None, 'backup': None}
+            activate(state, fresh=True)
     except BaseException:
-        shutil.rmtree(ROOT)
+        if not state or not committed(state):
+            shutil.rmtree(ROOT)
         raise
     finish()
 
@@ -354,7 +409,7 @@ def upgrade():
         manifest = target_manifest()
         target = 'releases/' + release_id(manifest)
         if old['active'] != '.':
-            verify_files(active, json.loads((active / 'manifest.json').read_text()))
+            verify_release(active)
         smoke(active)  # the retained pair must itself pass an isolated compatibility check
         if old['active'] == target:
             if not owned_link():
@@ -367,7 +422,7 @@ def upgrade():
             print('Profile and icon stay in place; a private pre-upgrade snapshot will be kept.\n'
                   'Software rollback does NOT restore data or guarantee downgrade compatibility.', flush=True)
             name = prepare_release(manifest, (old['active'], old.get('previous')))
-            backup = None
+            backup = state = None
             try:
                 pids = legacy_processes()  # legacy launchers cannot participate in the lock
                 if pids:
@@ -376,14 +431,16 @@ def upgrade():
                 state = {'schema': 1, 'active': name, 'previous': old['active'], 'backup': backup}
                 activate(state)
             except BaseException:
+                if state and committed(state):
+                    raise
                 if name not in (old['active'], old.get('previous')):
                     shutil.rmtree(ROOT / name)
                 if backup:
                     shutil.rmtree(ROOT / backup)
                 raise
             try:
-                prune(state)
-            except OSError as exc:
+                prune(old, state)
+            except (OSError, ValueError, SystemExit) as exc:
                 print(f'Upgrade succeeded; retired-file cleanup needs attention: {exc}', file=sys.stderr)
             print(f'Upgrade complete: Freehand {FREEHAND_VERSION}. Snapshot: {ROOT / backup}')
             print('Recovery: python3 install.py --rollback --acknowledge-data-risk (software only).')
@@ -402,7 +459,7 @@ def rollback(acknowledge=False):
             raise SystemExit('No software fallback is available.')
         previous = release_path(state['previous'])
         if state['previous'] != '.':
-            verify_files(previous, json.loads((previous / 'manifest.json').read_text()))
+            verify_release(previous)
         # A legacy fallback keeps its original strict adapter/version pairing.
         smoke(previous)
         state['active'], state['previous'] = state['previous'], state['active']
@@ -427,11 +484,11 @@ def uninstall():
         saved = ROOT.with_name(ROOT.name + '.saved')
         if saved.exists():
             raise SystemExit(f'Move {saved} elsewhere before uninstalling.')
+        saved.mkdir()  # reserve the destination before touching PATH or launchers
         patch_bash(remove=True)
         if owned_link():
             SHORT.unlink()
         COMMAND.unlink(missing_ok=True)
-        saved.mkdir()
         for name in ('profile', 'bashrc.before', 'selected-icon', 'recovery'):
             if (ROOT / name).exists():
                 (ROOT / name).rename(saved / name)

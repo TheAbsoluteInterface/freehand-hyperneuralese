@@ -222,8 +222,6 @@ def main():
     if opt.spin or (opt.hand and not opt.set):
         if opt.number not in (None, 4) or opt.set or opt.reset:
             parser.error('Use icons 4 --spin to preview without changing the active icon.')
-        import sys
-        sys.path.insert(0, str(Path(__file__).resolve().parent))
         from axis_spin import preview
         return preview(opt.light, opt.hand or selection()[1])
     if opt.reset:

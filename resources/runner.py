@@ -14,7 +14,7 @@ def active_release(root):
     if state_file.is_symlink():
         raise ValueError('Managed release state must not be symlinked.')
     if not state_file.exists():
-        return root  # original flat 0.1.3 installation, retained during migration
+        raise ValueError('Missing managed release state.')
     state = json.loads(state_file.read_text())
     name = state.get('active') if isinstance(state, dict) else None
     if not isinstance(state, dict) or state.get('schema') != 1 or not valid_release(name):

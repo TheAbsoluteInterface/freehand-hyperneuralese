@@ -1,4 +1,4 @@
 #!/bin/bash
 set -eu
 root="$HOME/.local/share/freehand-hyperneuralese"
-exec python3 -IB "$root/runner.py" "$@"
+exec python3 -ISB "$root/runner.py" "$@"

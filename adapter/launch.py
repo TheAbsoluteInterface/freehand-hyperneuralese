@@ -105,7 +105,6 @@ def configure(spin=False):
 
     auth.Store = SharedSignIn
     from freehand import cli, ui
-    sys.path.insert(0, str(ROOT))
     from hn_globe import install
     install(ui, spin=spin)
     extra = {'/hn': 'Hyper Neuralese help (offline)', '/hnfix': 'PACKAGE [task] · preview failing unittest source locally'}

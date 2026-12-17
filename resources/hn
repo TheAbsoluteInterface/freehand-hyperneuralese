@@ -2,4 +2,4 @@
 set -eu
 export HN_SCOPE=freehand-hyperneuralese
 root="$HOME/.local/share/freehand-hyperneuralese"
-exec python3 -IB "$root/runner.py" hn "$@"
+exec python3 -ISB "$root/runner.py" hn "$@"

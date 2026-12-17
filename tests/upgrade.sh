@@ -73,6 +73,7 @@ code.write_text('import time; from pathlib import Path; Path(__file__).with_suff
 probe=root/'probe'; probe.mkdir(); (probe/'venv/bin').mkdir(parents=True)
 (probe/'venv/bin/python').symlink_to(sys.executable)
 (probe/'local.py').write_bytes(code.read_bytes())
+(probe/'.release-state.json').write_text('{"schema":1,"active":"."}')
 (probe/'runner.py').write_bytes((root/'runner.py').read_bytes())
 process=subprocess.Popen([sys.executable,'-IB',str(probe/'runner.py'),'hn'])
 try:

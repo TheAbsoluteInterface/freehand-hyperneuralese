@@ -241,3 +241,65 @@ class Installer(unittest.TestCase):
     def test_disappearing_process_does_not_block(self):
         found, _ = self.scan_process(FileNotFoundError('exited'), b'')
         self.assertEqual(found, [])
+
+    def test_bootstrap_dependencies_precede_visible_launcher(self):
+        paths = list(installer.bootstrap_files())
+        self.assertEqual(paths[-1], installer.COMMAND)
+        self.assertLess(paths.index(self.root / 'runner.py'), paths.index(self.root / 'bin/hn'))
+
+    def test_late_install_collision_preserves_unrelated_command(self):
+        installer.STAMP.unlink()
+        with self.assertRaises(FileExistsError):
+            installer.activate({'schema': 1, 'active': '.'}, fresh=True)
+        self.assertEqual(installer.COMMAND.read_bytes(), b'old launcher')
+        self.assertFalse(installer.STAMP.exists())
+
+    def test_interrupted_after_state_commit_keeps_new_bootstrap(self):
+        write = installer.write_state
+        def interrupt(state):
+            write(state)
+            raise KeyboardInterrupt
+        state = {'schema': 1, 'active': '.', 'previous': None}
+        with patch.object(installer, 'write_state', side_effect=interrupt), self.assertRaises(KeyboardInterrupt):
+            installer.activate(state)
+        self.assertEqual(installer.read_state(), state)
+        self.assertTrue((self.root / 'runner.py').is_file())
+        self.assertEqual(installer.COMMAND.read_bytes(), installer.STAMP.read_bytes())
+
+    def test_unrelated_snapshot_and_release_survive_pruning(self):
+        backup = self.root / 'recovery/before-upgrade-archive'
+        other = self.root / 'releases' / ('b' * 24)
+        for path in (backup, other):
+            path.mkdir(parents=True)
+            (path / 'manifest.json').write_text('precious')
+        old = {'backup': installer.snapshot()}
+        new = {'backup': installer.snapshot()}
+        installer.prune(old, new)
+        self.assertFalse((self.root / old['backup']).exists())
+        self.assertTrue((self.root / new['backup']).exists())
+        for path in (backup, other):
+            self.assertEqual((path / 'manifest.json').read_text(), 'precious')
+
+    def test_unmarked_directory_not_treated_as_abandoned_install(self):
+        manifest = installer.target_manifest()
+        path = self.root / 'releases' / installer.release_id(manifest)
+        path.mkdir(parents=True)
+        (path / 'private').write_text('keep')
+        with self.assertRaisesRegex(SystemExit, 'Unrecognized'):
+            installer.prepare_release(manifest)
+        self.assertEqual((path / 'private').read_text(), 'keep')
+
+    def test_missing_or_unsafe_state_fails_closed(self):
+        with self.assertRaisesRegex(ValueError, 'Missing'):
+            installer.dispatch.active_release(self.root)
+        installer.write_state({'schema': 1, 'active': '.', 'backup': 'recovery/../profile'})
+        with self.assertRaises(SystemExit):
+            installer.read_state()
+        installer.STATE.unlink()
+        (self.root / 'selected-icon').symlink_to(installer.COMMAND)
+        with self.assertRaisesRegex(SystemExit, 'Icon'):
+            installer.snapshot()
+
+    def test_manifest_must_match_its_release_id(self):
+        with self.assertRaisesRegex(SystemExit, 'manifest'):
+            installer.verify_files(self.root, {'files': {}})
