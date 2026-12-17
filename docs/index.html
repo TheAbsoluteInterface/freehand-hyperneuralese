@@ -111,7 +111,41 @@
       </section>
       <section class="wrap results" id="benchmarks">
         <div class="section-title">
-          <h2>Token savings</h2>
+          <h2>Local benchmark records</h2>
+          <a href="https://github.com/TheAbsoluteInterface/freehand-hyperneuralese/blob/main/bench/v2/records.json">Raw data <svg class="small"><use href="#arrow" /></svg></a>
+        </div>
+        <div class="records" id="records">
+          <div class="record-intro">
+            <div class="eyebrow">7 of 7 · 10% goal met</div>
+            <h3>Less text. <br />Faster commands.</h3>
+            <p>Compared with <a href="https://github.com/TheAbsoluteInterface/freehand-hyperneuralese/commit/2614a8377bb4a8f1d93c8ba37d762a935b0929ae">2614a83</a> on the same machine. All five task prompts and ten usage notes shrank. No model calls were made.</p>
+            <a class="textlink" href="https://github.com/TheAbsoluteInterface/freehand-hyperneuralese#reproduce-the-records">Reproduce the results <svg class="small"><use href="#arrow" /></svg></a>
+          </div>
+          <div class="record-grids">
+            <table>
+              <caption>Prompt text · tokens</caption>
+              <thead><tr><th scope="col">Sample</th><th scope="col">Before</th><th scope="col">Now</th><th scope="col">Less</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Table prompts</th><td>274</td><td>237</td><td>13.5%</td></tr>
+                <tr><th scope="row">Repair briefs</th><td>1,835</td><td>1,621</td><td>11.7%</td></tr>
+                <tr><th scope="row">Usage notes</th><td>255</td><td>225</td><td>11.8%</td></tr>
+              </tbody>
+            </table>
+            <table>
+              <caption>hyperhand · median ms</caption>
+              <thead><tr><th scope="col">Command</th><th scope="col">Before</th><th scope="col">Now</th><th scope="col">Less</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">--version</th><td>39.92</td><td>29.66</td><td>25.7%</td></tr>
+                <tr><th scope="row">--hn-help</th><td>16.66</td><td>10.15</td><td>39.1%</td></tr>
+                <tr><th scope="row">hn --help</th><td>38.64</td><td>13.09</td><td>66.1%</td></tr>
+                <tr><th scope="row">-p /hn</th><td>38.94</td><td>29.12</td><td>25.2%</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <p class="note">Text counts use o200k_base, not total API usage. Timing uses 30 alternating pairs per command on Linux, after warm-up. Local commands only; results vary by machine. The historical trials below measure something different.</p>
+        <div class="section-title">
+          <h2>Historical model trials</h2>
           <a href="https://github.com/TheAbsoluteInterface/hyper-neuralese/tree/757906d/bench"
             >Benchmark data <svg class="small"><use href="#arrow" /></svg
           ></a>
@@ -145,7 +179,6 @@
           Total tokens in separate, historical Hyper Neuralese trials on Freehand—not fresh measurements of this
           wrapper or later runtime upgrades. Savings don’t stack or predict your bill. Repairs used 18.1% more
           output tokens and took 8.5% longer; cache and pricing differences can reverse the cost benefit.
-          <a href="https://github.com/TheAbsoluteInterface/freehand-hyperneuralese#offline-prompt-comparison">See the separate offline prompt comparison</a> (text only, not total API usage).
         </p>
       </section>
       <section class="wrap split" id="install">

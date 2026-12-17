@@ -54,7 +54,7 @@ def assess(spec, code, report, output, current):
                 log=report['log'], **details)
 
 
-def execute(folder, trace=None):
+def execute(folder, trace=None, *, focus=False):
     with tempfile.TemporaryDirectory() as tmp:
         destination = Path(tmp) / 'result.json'
         extra = []
@@ -62,6 +62,8 @@ def execute(folder, trace=None):
             config = Path(tmp) / 'trace.json'
             config.write_text(json.dumps(trace), encoding='utf-8')
             extra.append(str(config))
+            if focus:
+                extra.append('focus')
         proc = subprocess.run([sys.executable, '-I', '-B', '-W', 'default', str(RUNNER),
                                folder, str(destination), *extra], stdout=subprocess.PIPE,
                               stderr=subprocess.STDOUT, timeout=120, check=False)

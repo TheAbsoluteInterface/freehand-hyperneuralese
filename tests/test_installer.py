@@ -303,3 +303,16 @@ class Installer(unittest.TestCase):
     def test_manifest_must_match_its_release_id(self):
         with self.assertRaisesRegex(SystemExit, 'manifest'):
             installer.verify_files(self.root, {'files': {}})
+
+    def test_fast_and_general_state_readers_agree(self):
+        name = 'releases/' + 'a' * 24
+        for active, previous, backup in [(name, None, None), (name, '.', 'recovery/before-upgrade-check_123'),
+                                         ('.', name, 'recovery/before-upgrade-check_123')]:
+            state = dict(schema=1, active=active, previous=previous, backup=backup)
+            for text in [json.dumps(state, indent=2) + '\n', json.dumps(state), json.dumps(state, sort_keys=True)]:
+                self.assertEqual(installer.dispatch.state_target(text), json.loads(text)['active'])
+            text = json.dumps(state, indent=2) + '\n'
+            for bad in [text[:-2], text.replace('"schema": 1', '"schema": 2'),
+                        text.replace('"active": "', '"active": "../')]:
+                with self.assertRaises(ValueError):
+                    installer.dispatch.state_target(bad)

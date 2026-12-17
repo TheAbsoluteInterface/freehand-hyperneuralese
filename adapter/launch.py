@@ -2,7 +2,6 @@
 from pathlib import Path
 import os
 import re
-import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parent
@@ -27,7 +26,7 @@ def compact_usage(text):
     if not match:
         return text
     turn, context, window, total, cached, output, cost, elapsed = match.groups()
-    prefix = f'[harness] turn{turn} ctx{context}' + (f'/{window}' if window else '')
+    prefix = f'T{turn} ctx{context}' + (f'/{window}' if window else '')
     usage = f' total in{total} cached{cached} out{output}' + (f' {cost}' if cost else '')
     return (prefix + usage + f' {elapsed}min').replace(',', '')
 
@@ -46,15 +45,17 @@ def optimize(text):
     if len(rules) != 1 or not re.search(r'\b(?:cents|(?:two|2) (?:decimals|decimal places))\b', q):
         return text
     rule = rules.pop()
-    opts = '[--count N]'
+    # Show a usable example, not a second description of the requested report.
+    opts = '--count N ' if re.search(r'\bcount(?:s)?\b', q) else ''
     if 'integer' in q and 'integer count' not in q:
-        opts += ' --sum U=COL [--integer U]'
-    return (text + f"\nExample: hn group IN KEY OUT {opts} --sum 'S=A*B' --round 2 half-{rule} "
-            '--verify (sorted decimal strings; independent rational readback + input digest). Match schema.')
+        opts += '--sum U=A --integer U '
+    return text + f"\ne.g. hn group IN KEY OUT {opts}--sum 'S=A*B' --round 2 half-{rule} --verify"
+
 
 
 def brief(cwd, package, task):
     """Keep discovery in a child with its own cwd, not the UI thread's directory."""
+    import subprocess
     args = [str(DATA_ROOT / 'bin/hn'), 'brief', '--run']
     if (cwd / 'README.md').is_file():
         args.extend(['--include', 'README.md'])
@@ -67,6 +68,7 @@ def brief(cwd, package, task):
 
 
 def fix(app, argument):
+    import subprocess
     package, _, task = argument.strip().partition(' ')
     if not package or package.startswith('-') or not re.fullmatch(r'[\w./-]+', package):
         app.say('Usage: /hnfix PACKAGE [task]   e.g. /hnfix src Fix the failing tests.')

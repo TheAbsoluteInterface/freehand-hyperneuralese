@@ -887,3 +887,49 @@ footer span {
     transition: none !important;
   }
 }
+
+/* Paired local measurements. Keep the values visible without JavaScript. */
+.records {
+  display: grid;
+  grid-template-columns: 4fr 6fr;
+  align-items: center;
+  gap: clamp(28px, 5vw, 84px);
+  padding: clamp(26px, 3.6vw, 54px);
+  border: 1px solid #343150;
+  border-radius: 20px;
+  background: radial-gradient(ellipse at 5% 0%, #241e42, transparent 65%), #10111c;
+}
+.record-intro h3 {
+  font-size: clamp(28px, 3.3vw, 46px);
+  line-height: 1.06;
+  margin: 16px 0;
+}
+.record-intro p { color: var(--muted); line-height: 1.6; margin-bottom: 20px; }
+.record-intro p a { color: var(--aqua); font-family: var(--mono); }
+.record-grids table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 14px/1.55 var(--mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.record-grids table + table { margin-top: 23px; }
+.record-grids caption { text-align: left; font: 600 18px var(--display); }
+.record-grids :is(th, td) { padding: 6px 0; font-weight: 400; }
+.record-grids th:first-child { text-align: left; }
+.record-grids thead { color: var(--muted); font-size: 12px; }
+.record-grids tbody tr { border-top: 1px solid var(--line); }
+.record-grids td:first-of-type { color: var(--muted); }
+.record-grids td:last-child { color: var(--aqua); }
+.record-grids table:first-child td:last-child { color: #c4a8ff; }
+@media (max-width: 840px) {
+  .records { grid-template-columns: 1fr; }
+  .record-intro h3 br { display: none; }
+}
+@media (max-width: 520px) {
+  .records { padding: 19px 13px; }
+  .record-grids table { font-size: clamp(10px, 2.95vw, 13px); }
+  .record-grids thead { font-size: 10px; }
+  .record-intro p { font-size: 14px; }
+  .results .section-title { flex-wrap: wrap; gap: 8px; }
+}

@@ -1,12 +1,34 @@
 """Stable dispatch protocol: hold a shared lock throughout each managed invocation."""
 import fcntl
-import json
 import os
 from os.path import dirname, isdir, islink, join, realpath
 import stat
 import sys
 
 ROOT = dirname(realpath(__file__))
+
+
+def state_target(text):
+    """Fast path for the exact ASCII state emitted by install.py; JSON for everything else."""
+    lines = text.split('\n')
+    if (len(lines) == 7 and lines[:2] == ['{', '  "schema": 1,'] and lines[-2:] == ['}', '']
+            and lines[2].startswith('  "active": "') and lines[2].endswith('",')
+            and lines[3].startswith('  "previous": ') and lines[3].endswith(',')
+            and lines[4].startswith('  "backup": ')):
+        name = lines[2][len('  "active": "'):-2]
+        prev = lines[3][len('  "previous": '):-1]
+        backup = lines[4][len('  "backup": '):]
+        if (valid_release(name) and (prev == 'null' or
+                (prev.startswith('"') and prev.endswith('"') and valid_release(prev[1:-1])))
+                and (backup == 'null' or (backup.startswith('"recovery/before-upgrade-')
+                     and backup.endswith('"') and backup[1:-1].isascii()
+                     and all(c.isalnum() or c in '/-_' for c in backup[1:-1])))):
+            return name
+    import json
+    state = json.loads(text)
+    if not isinstance(state, dict) or state.get('schema') != 1 or not valid_release(state.get('active')):
+        raise ValueError('Invalid managed release state.')
+    return state['active']
 
 
 def active_release(root):
@@ -16,10 +38,7 @@ def active_release(root):
     if not os.path.isfile(state_file):
         raise ValueError('Missing managed release state.')
     with open(state_file, encoding='utf-8') as stream:
-        state = json.load(stream)
-    name = state.get('active') if isinstance(state, dict) else None
-    if not isinstance(state, dict) or state.get('schema') != 1 or not valid_release(name):
-        raise ValueError('Invalid managed release state.')
+        name = state_target(stream.read())
     release = root if name == '.' else join(root, name)
     if islink(join(root, 'releases')) or islink(release) or not isdir(release):
         raise ValueError('Managed release is missing or is a symlink.')

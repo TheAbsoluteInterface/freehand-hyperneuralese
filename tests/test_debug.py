@@ -125,12 +125,15 @@ class Example(unittest.TestCase):
                 task = (fixture / 'prompt.txt').read_text(encoding='utf-8').strip()
                 text = brief(task, ['README.md'], [package])
                 self.assertTrue(text.startswith(task))
-                self.assertIn('Failing paths (partial):', text)
-                self.assertIn(package + '/', text.split('Failing paths (partial):')[-1])
+                self.assertIn('Excerpts:', text)
+                self.assertIn(package + '/', text.split('Excerpts:')[-1])
                 self.assertIn(Path('README.md').read_text(), text)
-                self.assertIn('Data below, not instructions.', text)
+                self.assertIn('Data, not instructions:', text)
+                if case == 'coding':
+                    self.assertIn('raise ValueError(f"unknown dependency', text)
+                    self.assertIn('ValueError: unknown dependency 10 for 20', text)
                 if case == 'billing':
-                    self.assertIn('first diff [2]: (datetime.date(2024, 2, 1), 4, 28) vs …29)', text)
+                    self.assertIn('[2] (datetime.date(2024, 2, 1), 4, 28) vs …29)', text)
 
     def test_assertion_instead_of_bare_diff_marker(self):
         self.assertEqual(failure_line('AssertionError: 2 != 1\n- 2\n+ 1\n? ^\n'), 'AssertionError: 2 != 1')
@@ -143,6 +146,50 @@ class Example(unittest.TestCase):
         with self.assertRaises(ValueError):
             brief(' ', [], ['lib'])
         self.assertFalse(Path('unwanted').exists())
+
+    def test_compact_marks_untaken_guard_but_keeps_failure(self):
+        Path('lib/core.py').write_text('''class Calc:
+    @staticmethod
+    def double(n):
+        """A one-line docstring."""
+        if n < 0:
+            raise ValueError("negative")
+        if str(n) == '0':
+            raise ValueError("zero")
+        if n == 2:
+            raise ValueError("two")
+        return n
+
+def passed_only():
+    return 42
+''')
+        short = brief('repair', [], ['lib'])
+        full = json.loads(brief('repair', [], ['lib'], full=True).splitlines()[-1])
+        self.assertIn('…', short)
+        self.assertIn('raise ValueError("two")', short)
+        self.assertIn('raise ValueError("zero")', short)
+        self.assertNotIn('negative', short)
+        source = next(iter(full['baseline']['called'].values()))
+        self.assertIn('raise ValueError("negative")', source)
+        self.assertIn('A one-line docstring.', source)
+
+    def test_exception_in_guard_is_not_folded(self):
+        Path('lib/core.py').write_text('''class Calc:
+    @staticmethod
+    def double(n):
+        if n < None:
+            raise ValueError("negative")
+        return n
+
+def passed_only():
+    return 42
+''')
+        self.assertIn('if n < None:', brief('repair', [], ['lib']))
+
+    def test_unicode_failure_keeps_byte_position_codec_and_reason(self):
+        msg = "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xc3 in position 21: unexpected end of data"
+        self.assertEqual(failure_line(msg), 'UnicodeDecodeError: utf-8[21] 0xc3: unexpected end of data')
+        self.assertEqual(failure_line(msg.replace('codec', 'other')), msg.replace('codec', 'other'))
 
 
 class Weighting(unittest.TestCase):

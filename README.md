@@ -170,27 +170,49 @@ Freehand ran first. Cache state and service timing were uncontrolled. This is no
 
 ### Offline prompt comparison
 
-The same five fixtures and ten synthetic per-turn usage notes were compared against **both** the original `1f371db` and unmodified PR `4d5d98d`. Those revisions produced equal counts. Each example got smaller. These are `o200k_base` **text counts**, not API usage or task outcomes.
+**All seven metrics improved by at least 10% vs. [2614a83](https://github.com/TheAbsoluteInterface/freehand-hyperneuralese/commit/2614a8377bb4a8f1d93c8ba37d762a935b0929ae).** These are local text counts and launch times, not provider billing, task accuracy or end-to-end model performance. [Raw samples and counters](bench/v2/records.json) · [Text benchmark](bench/v2/prompt_cost.py) · [Startup benchmark](bench/v2/startup.py)
 
-| Text measured once per example | Before | Now | Reduction |
+| Text · `o200k_base` | Previous | New | Fewer tokens |
 |---|---:|---:|---:|
-| Two table tasks including the appended hint | 298 | 274 | 8.1% |
-| Three repair briefs including task, README, failures and source | 1,885 | 1,835 | 2.7% |
-| Ten usage notes (not the surrounding conversation) | 430 | 255 | 40.7% |
+| Table prompts | 274 | 237 | 13.5% |
+| Repair briefs | 1,835 | 1,621 | 11.7% |
+| Usage notes | 255 | 225 | 11.8% |
 
-Only the model-facing usage note is compacted. Counters, warnings and original logs are preserved. No provider calls, tool results outside these briefs, chat framing, cached prefixes or model outputs are counted. A fresh, randomized paired model trial with passing-task checks would be needed to claim improved end-to-end totals. **Do not add these percentages.**
+Each example got smaller. The original task text and README files are unchanged. Table hints still specify rounding and `--verify`. Repair previews group common test prefixes and mark one-line docstrings and simple untaken exception guards with `…`. Compact previews are excerpts, **not verbatim patches**. Review the actual source before editing; use `hyperhand hn brief PACKAGE --run --full` with the task on stdin for the unabridged evidence format (trusted projects only). The ten synthetic usage notes retain all numeric fields. Unrecognized formats and warnings pass through unchanged.
 
-Reproduce on Linux with Python 3.14 from a full clone. The script executes trusted local fixture tests and loads code from the baseline; do not supply an untrusted checkout. The optional tokenizer may download its vocabulary on first use.
+| Individual fixture | Before → after | Reduction |
+|---|---:|---:|
+| ledger | 128 → 111 | 13.3% |
+| returns | 146 → 126 | 13.7% |
+| coding | 887 → 797 | 10.1% |
+| billing | 539 → 463 | 14.1% |
+| stream | 409 → 361 | 11.7% |
+
+For context, the older `1f371db` and `4d5d98d` baselines measured 298, 1,885 and 430 tokens respectively. No new provider calls were made. Counts cover each piece of text once, not framing, cached inputs, repeated turns, model outputs or cost. Do not add these reductions to historical percentages. New matched live runs with correctness checks would be necessary to demonstrate improved end-to-end totals.
+
+### Local startup records
+
+| Command | Previous median | New median | Less time |
+|---|---:|---:|---:|
+| `hyperhand --version` | 39.92 ms | 29.66 ms | 25.7% |
+| `hyperhand --hn-help` | 16.66 ms | 10.15 ms | 39.1% |
+| `hyperhand hn --help` | 38.64 ms | 13.09 ms | 66.1% |
+| `hyperhand -p /hn` | 38.94 ms | 29.12 ms | 25.2% |
+
+Linux x86-64, Python 3.14.9, Freehand 0.1.5. Two fresh isolated installations, two discarded warm-ups per arm per command, then 30 alternating pairs per command (240 measured launches). Wall time includes process startup and captured output. All local help operations are checked, and the remaining outputs match byte for byte. Percentages use unrounded medians. Machine and load matter; these are not interactive session or model latency measurements.
+
+### Reproduce the records
+
+From a full trusted clone on Linux as a normal user (no sudo). This runs the archived installer and trusted fixture tests in temporary homes, not a security sandbox. Internet is needed for dependencies and the tokenizer vocabulary. No API keys or model access needed.
 
 ```bash
 tmp=$(mktemp -d)
+mkdir "$tmp/baseline"
+git archive 2614a83 | tar -x -C "$tmp/baseline"
 python3 -m venv "$tmp/env"
-"$tmp/env/bin/python" -m pip install tiktoken
-for rev in 1f371db 4d5d98d; do
-    mkdir "$tmp/$rev"
-    git archive "$rev" | tar -x -C "$tmp/$rev"
-    "$tmp/env/bin/python" -m bench.v2.prompt_cost "$tmp/$rev"
-done
+"$tmp/env/bin/python" -m pip install tiktoken==0.14.0
+"$tmp/env/bin/python" -m bench.v2.prompt_cost "$tmp/baseline"
+python3 -m bench.v2.startup "$tmp/baseline" --samples 30 --output "$tmp/timings.json"
 ```
 
 ## Development

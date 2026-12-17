@@ -149,7 +149,7 @@ assert not (standard/'auth.json').exists()
         with patch('freehand.runtime.agent.now', return_value=90):
             note = Agent.status_line(example)
         self.assertEqual(launch.compact_usage(note),
-                         '[harness] turn19 ctx12123/272000 total in110101 cached50800 out2829 $1.23 1.5min')
+                         'T19 ctx12123/272000 total in110101 cached50800 out2829 $1.23 1.5min')
         for unknown in ('', 'warning', 'note\n' + note, note + '\nCheck quota', note + '!',
                         note.replace('12,123', '12,12'), note.replace('cached', 'cache')):
             self.assertEqual(launch.compact_usage(unknown), unknown)
@@ -181,3 +181,21 @@ assert not (standard/'auth.json').exists()
         with patch('freehand.__version__', '99.0'):
             with self.assertRaisesRegex(SystemExit, 'Unsupported Freehand'):
                 launch.check_version()
+
+    def test_verified_hint_uses_requested_aggregates(self):
+        count = launch.optimize(self.task + ' Include an integer count.')
+        self.assertIn('--count N', count)
+        self.assertNotIn('--integer U', count)
+        units = launch.optimize(self.task + ' Include signed integer units.')
+        self.assertNotIn('--count', units)
+        self.assertIn("--sum U=A --integer U --sum 'S=A*B'", units)
+        self.assertTrue(units.endswith('--round 2 half-even --verify'))
+
+    def test_timed_out_brief_stays_local(self):
+        app = Mock()
+        app.trusted.return_value = True
+        app.select.return_value = 1
+        app.wait.side_effect = subprocess.TimeoutExpired('hn', 145)
+        launch.fix(app, 'src')
+        app.start_turn.assert_not_called()
+        self.assertIn('No message sent', app.say.call_args.args[0])

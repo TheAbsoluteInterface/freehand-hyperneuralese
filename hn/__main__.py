@@ -1,13 +1,30 @@
 """One small entry point. Only import the selected family."""
-import argparse
+import sys
+
+# Share the command descriptions with the lightweight top-level help view.
+COMMANDS = {
+    'inspect': 'table fields, blanks, duplicate keys',
+    'join': 'strict join',
+    'group': 'exact grouped sums',
+    'scan': 'Python declarations and runner hints',
+    'delta': 'compare to a saved scan',
+    'edit': 'replace a unique literal in one file',
+    'log': 'show non-success lines of verbose unittest logs',
+    'expand': 'read historical evidence',
+    'clear': 'delete saved evidence for this workspace and scope',
+    'debug': 'show functions reached by failing unittest cases',
+    'brief': 'append fresh failure evidence to a task on stdin',
+    'check': 'preview or run trusted unittest discovery',
+    'meter': 'extract anonymous Freehand counters',
+}
 
 
 def tables(p):
-    q = p.add_parser('inspect', help='table fields, blanks, duplicate keys')
+    q = p.add_parser('inspect', help=COMMANDS['inspect'])
     q.add_argument('file', nargs='+')
     q.add_argument('--key')
     for name in ('join', 'group'):
-        q = p.add_parser(name, help='strict join' if name == 'join' else 'exact grouped sums')
+        q = p.add_parser(name, help=COMMANDS[name])
         q.add_argument('input')
         if name == 'join':
             q.add_argument('right')
@@ -52,24 +69,23 @@ def table(a):
 
 
 def operations(p):
-    q = p.add_parser('scan', help='Python declarations and runner hints')
+    q = p.add_parser('scan', help=COMMANDS['scan'])
     q.add_argument('paths', nargs='+')
     q.add_argument('--symbol')
     q.add_argument('--save', action='store_true')
-    p.add_parser('delta', help='compare to a saved scan').add_argument('base')
-    q = p.add_parser('edit', help='replace a unique literal in one file')
+    p.add_parser('delta', help=COMMANDS['delta']).add_argument('base')
+    q = p.add_parser('edit', help=COMMANDS['edit'])
     for name in ('file', 'digest', 'old', 'new'):
         q.add_argument(name)
-    q = p.add_parser('log', help='show non-success lines of verbose unittest logs')
+    q = p.add_parser('log', help=COMMANDS['log'])
     q.add_argument('file')
     q.add_argument('--save', action='store_true')
-    q = p.add_parser('expand', help='read historical evidence')
+    q = p.add_parser('expand', help=COMMANDS['expand'])
     q.add_argument('kind', choices=['check', 'log', 'base'])
     q.add_argument('key')
-    p.add_parser('clear', help='delete saved evidence for this workspace and scope')
-    for name, help_text in [('debug', 'show functions reached by failing unittest cases'),
-                            ('brief', 'append fresh failure evidence to a task on stdin')]:
-        q = p.add_parser(name, help=help_text)
+    p.add_parser('clear', help=COMMANDS['clear'])
+    for name in ('debug', 'brief'):
+        q = p.add_parser(name, help=COMMANDS[name])
         q.add_argument('paths', nargs='+', help='source files or directories')
         q.add_argument('--tests', default='tests', metavar='DIR')
         q.add_argument('--limit', type=int, default=6000, help='source character limit')
@@ -78,7 +94,7 @@ def operations(p):
         if name == 'brief':
             q.add_argument('--full', action='store_true', help='use verbose JSON evidence')
             q.add_argument('--include', action='append', default=[], metavar='FILE')
-    q = p.add_parser('check', help='preview or run trusted unittest discovery')
+    q = p.add_parser('check', help=COMMANDS['check'])
     q.add_argument('folder', nargs='?', default='tests')
     q.add_argument('--expect', metavar='TEST_IDS_FILE')
     q.add_argument('--recipe', metavar='HANDLE')
@@ -111,11 +127,19 @@ def operation(a):
 
 
 def main(argv=None):
+    argv = sys.argv[1:] if argv is None else list(argv)
+    if argv in (['-h'], ['--help']):
+        print('usage: hn COMMAND [options]\n\nLocal, opt-in Hyper Neuralese operations\n')
+        for command, summary in COMMANDS.items():
+            print(f'  {command:<10} {summary}')
+        print('\nUse hn COMMAND --help for options.  -h, --help shows this list.')
+        return
+    import argparse
     parser = argparse.ArgumentParser(prog='hn', description='Local, opt-in Hyper Neuralese operations')
     p = parser.add_subparsers(dest='action', required=True)
     tables(p)
     operations(p)
-    q = p.add_parser('meter', help='extract anonymous Freehand counters')
+    q = p.add_parser('meter', help=COMMANDS['meter'])
     q.add_argument('events')
     q.add_argument('--log')
     a = parser.parse_args(argv)
@@ -125,7 +149,6 @@ def main(argv=None):
     from decimal import DecimalException
     try:
         if a.action == 'brief':
-            import sys
             from .debug import brief
             print(brief(sys.stdin.read(), a.include, a.paths, a.tests, limit=a.limit, full=a.full))
             return
