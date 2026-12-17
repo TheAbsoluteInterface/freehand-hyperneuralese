@@ -34,6 +34,9 @@ grep -F 'No software fallback' "$tmp/no-fallback.log"
 hyperhand --help | grep -F 'Hyper Neuralese'
 hyperhand -p /hn | grep -F '/hnfix'
 hyperhand hn --help | grep group
+hyperhand hn -h | grep 'meter'
+hyperhand hn group --help | grep -F -- '--verify'
+cmp <(hyperhand --hn-help) <(hyperhand -p /hn)
 hyperhand dots --night > "$tmp/night"
 test "$(wc -l < "$tmp/night")" = 18
 test "$(freehand -p 'hello world')" = 'plain:-p:hello world'

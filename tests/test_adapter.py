@@ -140,3 +140,44 @@ assert not (standard/'auth.json').exists()
             with self.assertRaisesRegex(SystemExit, 'Unsupported Freehand'):
                 launch.configure()
         self.assertIs(auth.Store, store)
+
+    def test_usage_note_preserves_counters_and_does_not_intercept_other_notes(self):
+        from freehand.runtime.agent import Agent
+        example = SimpleNamespace(cfg={'context_window': 272000}, meta=dict(
+            turn=19, last_context_tokens=12123, input_tokens=110101, cached_tokens=50800,
+            output_tokens=2829, cost_usd=1.23, t0=0))
+        with patch('freehand.runtime.agent.now', return_value=90):
+            note = Agent.status_line(example)
+        self.assertEqual(launch.compact_usage(note),
+                         '[harness] turn19 ctx12123/272000 total in110101 cached50800 out2829 $1.23 1.5min')
+        for unknown in ('', 'warning', 'note\n' + note, note + '\nCheck quota', note + '!',
+                        note.replace('12,123', '12,12'), note.replace('cached', 'cache')):
+            self.assertEqual(launch.compact_usage(unknown), unknown)
+        self.assertNotIn('$', launch.compact_usage(note.replace(' | $1.23', '')))
+        self.assertIn('ctx12123 total', launch.compact_usage(note.replace(' / 272,000', '')))
+
+    def test_real_agent_note_delivery_and_logs(self):
+        from freehand.runtime.agent import Agent
+        from freehand.runtime import auth
+        from freehand import cli, ui
+        agent = SimpleNamespace(provider=Mock())
+        note = ('[harness] turn 2 | context 4,000 tokens | total in 5,000 '
+                '(cached 1,280) out 650 | 0.2 min elapsed')
+        with patch.dict('os.environ'), patch.object(Agent, 'append_note', Agent.append_note), \
+                patch.object(auth, 'Store', auth.Store), patch.object(ui, 'COMMAND_GROUPS', []), \
+                patch.object(ui, 'COMMANDS', {}), patch.object(ui, 'NEEDS_ARG', set()), \
+                patch.multiple(ui.Interactive, command=Mock(), compose=Mock(), print_banner=Mock()), \
+                patch.multiple(cli, run_print=Mock(), run_interactive=Mock(), cmd_login=Mock(),
+                               cmd_logout=Mock(), cmd_update=Mock()):
+            status = Agent.status_line
+            launch.configure()
+            Agent.append_note(agent, note)
+            agent.provider.add_note.assert_called_once_with(agent, launch.compact_usage(note))
+            Agent.append_note(agent, note + '\nwarning')
+            agent.provider.add_note.assert_called_with(agent, note + '\nwarning')
+            self.assertIs(Agent.status_line, status)
+
+    def test_fast_paths_still_reject_unsupported_versions(self):
+        with patch('freehand.__version__', '99.0'):
+            with self.assertRaisesRegex(SystemExit, 'Unsupported Freehand'):
+                launch.check_version()

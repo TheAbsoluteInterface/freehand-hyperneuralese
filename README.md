@@ -140,9 +140,21 @@ The saved directory contains private user data, **not a complete installation ba
 
 ## What was measured
 
-These are separate results from [Hyper Neuralese](https://github.com/TheAbsoluteInterface/hyper-neuralese/tree/757906d), **not** fresh measurements of this wrapper or subsequent Freehand runtime upgrades. Percentages don't stack or predict plan usage.
+### Historical model runs
 
-It was used the same installed Freehand 0.1.5 runtime and dependencies,`gpt-6.3-astra`, high effort, identical original task prompts and indentical project files. Each used a fresh profile and separate workspace.
+These are separate results from [Hyper Neuralese](https://github.com/TheAbsoluteInterface/hyper-neuralese/tree/757906d), **not** fresh measurements of this wrapper. Percentages don't stack or predict plan usage.
+
+| Experiment | Compared with | Total tokens | Change |
+|---|---|---:|---:|
+| [Compact instructions, 4 pairs](https://github.com/TheAbsoluteInterface/hyper-neuralese/blob/757906d/bench/README.md) | Plain Freehand | 94,695 → 42,465 | −55.2% |
+| [Table verification, 4 pairs](https://github.com/TheAbsoluteInterface/hyper-neuralese/blob/757906d/bench/v2/README.md) | v1.1 command | 17,046 → 10,803 | −36.6% |
+| [Python repairs, 6 pairs](https://github.com/TheAbsoluteInterface/hyper-neuralese/blob/757906d/bench/v2/repairs.md) | v1.1 command | 41,498 → 30,248 | −27.1% |
+
+The repair workflow used **18.1% more output tokens** and took **8.5% longer**. Cache and pricing differences can reverse the cost benefit. Replay the included counters with `python3 -m bench.v2.score`.
+
+### Contributor’s paired planner run
+
+[PR #1](https://github.com/TheAbsoluteInterface/freehand-hyperneuralese/pull/1) reports one planner pair using Freehand 0.1.5, `gpt-6.3-astra` at high effort, the same original task and files, and separate fresh profiles and workspaces. This was **before** the subsequent prompt changes.
 
 | Metric | Plain Freehand | Hyperhand | Observed reduction |
 |---|---:|---:|---:|
@@ -154,10 +166,32 @@ It was used the same installed Freehand 0.1.5 runtime and dependencies,`gpt-6.3-
 | Tool calls | 9 | 4 | 55.6% |
 | Task elapsed seconds | 51.330 | 47.327 | 7.8% |
 
-#### Interpretation and limits
+Freehand ran first. Cache state and service timing were uncontrolled. This is not a replication of the historical trials, an estimate of typical savings or a separate gain to add to the table above.
 
-This is one paired observation, run in order, Freehand then Hyperhand. It is not a reproduction of the historical benchmark or evidence of typical savings.
-Backend cache state and service timing were not controlled. 
+### Offline prompt comparison
+
+The same five fixtures and ten synthetic per-turn usage notes were compared against **both** the original `1f371db` and unmodified PR `4d5d98d`. Those revisions produced equal counts. Each example got smaller. These are `o200k_base` **text counts**, not API usage or task outcomes.
+
+| Text measured once per example | Before | Now | Reduction |
+|---|---:|---:|---:|
+| Two table tasks including the appended hint | 298 | 274 | 8.1% |
+| Three repair briefs including task, README, failures and source | 1,885 | 1,835 | 2.7% |
+| Ten usage notes (not the surrounding conversation) | 430 | 255 | 40.7% |
+
+Only the model-facing usage note is compacted. Counters, warnings and original logs are preserved. No provider calls, tool results outside these briefs, chat framing, cached prefixes or model outputs are counted. A fresh, randomized paired model trial with passing-task checks would be needed to claim improved end-to-end totals. **Do not add these percentages.**
+
+Reproduce on Linux with Python 3.14 from a full clone. The script executes trusted local fixture tests and loads code from the baseline; do not supply an untrusted checkout. The optional tokenizer may download its vocabulary on first use.
+
+```bash
+tmp=$(mktemp -d)
+python3 -m venv "$tmp/env"
+"$tmp/env/bin/python" -m pip install tiktoken
+for rev in 1f371db 4d5d98d; do
+    mkdir "$tmp/$rev"
+    git archive "$rev" | tar -x -C "$tmp/$rev"
+    "$tmp/env/bin/python" -m bench.v2.prompt_cost "$tmp/$rev"
+done
+```
 
 ## Development
 

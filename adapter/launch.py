@@ -10,15 +10,26 @@ sys.path.insert(0, str(ROOT))
 from compatibility import DATA_ROOT, FREEHAND_VERSION
 
 PROFILE = DATA_ROOT / 'profile'
-HELP = '''Hyper Neuralese · v2 preview   ≧ ω ≦
-Chat normally. Compact v1.1 defaults are on. Clear grouped CSV/JSON tasks get the local v2 verification hint automatically.
-/hn                         show this help locally
-/hyper-neuralese            repeat compact defaults for this turn
-/hntable TASK               request verified grouped sums explicitly
-/hnfix PACKAGE [TASK]       review a Python unittest failure brief before sending
-/status   /usage   /resume  standard Freehand controls
-Terminal: hyperhand hn --help  (offline tools)
-Separate sessions, settings and history. Uses your existing Freehand sign-in.'''
+HELP = (ROOT / 'help.txt').read_text(encoding='utf-8').rstrip('\n')
+
+
+# Full-match only the numeric usage note. Leave every warning, instruction,
+# unknown format, log and provider counter alone. Same format on both pins.
+_NUMBER = r'([0-9]{1,3}(?:,[0-9]{3})*)'
+_USAGE = re.compile(
+    rf'\[harness\] turn ([0-9]+) \| context {_NUMBER}(?: / {_NUMBER})? tokens '
+    rf'\| total in {_NUMBER} \(cached {_NUMBER}\) out {_NUMBER}'
+    r'(?: \| (\$[0-9]+\.[0-9]{2}))? \| ([0-9]+\.[0-9]) min elapsed')
+
+
+def compact_usage(text):
+    match = _USAGE.fullmatch(text)
+    if not match:
+        return text
+    turn, context, window, total, cached, output, cost, elapsed = match.groups()
+    prefix = f'[harness] turn{turn} ctx{context}' + (f'/{window}' if window else '')
+    usage = f' total in{total} cached{cached} out{output}' + (f' {cost}' if cost else '')
+    return (prefix + usage + f' {elapsed}min').replace(',', '')
 
 
 def optimize(text):
@@ -35,10 +46,11 @@ def optimize(text):
     if len(rules) != 1 or not re.search(r'\b(?:cents|(?:two|2) (?:decimals|decimal places))\b', q):
         return text
     rule = rules.pop()
-    opts = '[--count NAME] --sum NAME=COL [--integer NAME]' if 'integer' in q and 'integer count' not in q else '[--count NAME]'
-    return (text + f"\nhn group INPUT KEY OUTPUT {opts} --sum 'NAME=COL*COL' --round 2 half-{rule} "
-            '--verify writes sorted exact decimal strings, independently recomputes all groups with fractions, '
-            'checks file and input digest. Example only; match the requested schema.')
+    opts = '[--count N]'
+    if 'integer' in q and 'integer count' not in q:
+        opts += ' --sum U=COL [--integer U]'
+    return (text + f"\nExample: hn group IN KEY OUT {opts} --sum 'S=A*B' --round 2 half-{rule} "
+            '--verify (sorted decimal strings; independent rational readback + input digest). Match schema.')
 
 
 def brief(cwd, package, task):
@@ -84,6 +96,15 @@ def fix(app, argument):
         app.start_turn(prompt)
 
 
+def check_version():
+    import freehand
+    if freehand.__version__ != FREEHAND_VERSION:
+        raise SystemExit(f'Unsupported Freehand {freehand.__version__}; this adapter needs {FREEHAND_VERSION}. '
+                         'Close Hyperhand and inspect python3 install.py --status and the README recovery instructions. '
+                         'Do not upgrade private packages independently.')
+    return freehand.__version__
+
+
 def configure(spin=False):
     standard_home = Path(os.getenv('FREEHAND_HOME') or Path.home() / '.freehand').expanduser().resolve()
     if standard_home == PROFILE.resolve():
@@ -91,11 +112,7 @@ def configure(spin=False):
     os.environ['FREEHAND_HOME'] = str(PROFILE)
     os.environ['PATH'] = str(DATA_ROOT / 'bin') + os.pathsep + os.environ.get('PATH', os.defpath)
     os.environ['HN_SCOPE'] = 'freehand-hyperneuralese'
-    import freehand
-    if freehand.__version__ != FREEHAND_VERSION:
-        raise SystemExit(f'Unsupported Freehand {freehand.__version__}; this adapter needs {FREEHAND_VERSION}. '
-                         'Close Hyperhand and inspect python3 install.py --status and the README recovery instructions. '
-                         'Do not upgrade private packages independently.')
+    check_version()
     from freehand.runtime import auth
     # Use Freehand's own locked credential refresh; no copied tokens or fragile auth.json symlink.
     Standard = auth.Store
@@ -105,6 +122,13 @@ def configure(spin=False):
 
     auth.Store = SharedSignIn
     from freehand import cli, ui
+    from freehand.runtime.agent import Agent
+    native_note = Agent.append_note
+
+    def append_note(agent, text):
+        return native_note(agent, compact_usage(text))
+
+    Agent.append_note = append_note
     from hn_globe import install
     install(ui, spin=spin)
     extra = {'/hn': 'Hyper Neuralese help (offline)', '/hnfix': 'PACKAGE [task] · preview failing unittest source locally'}
@@ -163,7 +187,12 @@ def configure(spin=False):
 
 if __name__ == '__main__':
     args = sys.argv[1:]
-    if args[:1] in (['--hn-help'], ['help']):
+    if args == ['--version']:
+        print('freehand', check_version())
+    elif args == ['-p', '/hn']:
+        check_version()
+        print(HELP)
+    elif args[:1] in (['--hn-help'], ['help']):
         print(HELP)
     else:
         if args[:1] in (['-h'], ['--help']):

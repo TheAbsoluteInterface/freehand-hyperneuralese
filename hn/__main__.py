@@ -1,10 +1,5 @@
 """One small entry point. Only import the selected family."""
 import argparse
-import csv
-import json
-import subprocess
-from decimal import DecimalException
-from pathlib import Path
 
 
 def tables(p):
@@ -29,6 +24,7 @@ def tables(p):
 
 
 def table(a):
+    from pathlib import Path
     from . import data
     if a.action == 'inspect':
         return {name: data.profile(data.read(name), a.key) for name in a.file}
@@ -120,9 +116,13 @@ def main(argv=None):
     tables(p)
     operations(p)
     q = p.add_parser('meter', help='extract anonymous Freehand counters')
-    q.add_argument('events', type=Path)
-    q.add_argument('--log', type=Path)
+    q.add_argument('events')
+    q.add_argument('--log')
     a = parser.parse_args(argv)
+    import csv
+    import json
+    import subprocess
+    from decimal import DecimalException
     try:
         if a.action == 'brief':
             import sys
@@ -131,9 +131,9 @@ def main(argv=None):
             return
         if a.action == 'meter':
             from .meter import measure
-            with a.events.open(encoding='utf-8') as events:
+            with open(a.events, encoding='utf-8') as events:
                 if a.log:
-                    with a.log.open(encoding='utf-8') as log:
+                    with open(a.log, encoding='utf-8') as log:
                         result = measure(events, log)
                 else:
                     result = measure(events)
