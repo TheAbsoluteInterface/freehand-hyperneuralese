@@ -194,6 +194,9 @@ if __name__ == '__main__':
     elif args == ['-p', '/hn']:
         check_version()
         print(HELP)
+    elif args[:1] == ['table']:
+        from table_plan import main
+        sys.exit(main(configure(), args[1:]))
     elif args[:1] in (['--hn-help'], ['help']):
         print(HELP)
     else:

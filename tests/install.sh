@@ -26,6 +26,7 @@ source "$HOME/.bashrc"
 test "$(type -t hyperhand)" = file
 test "$(type -t freehand)" = file
 freehand-hyperneuralese --hn-help | grep -F 'Hyper Neuralese'
+hyperhand table --help | grep -F 'grouped sum'
 hyperhand login --help >/dev/null
 if hyperhand update > "$tmp/update.log" 2>&1; then exit 1; fi
 grep -F 'python3 install.py --upgrade' "$tmp/update.log"

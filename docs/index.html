@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Hyper Neuralese — A token-saving mode for Freehand</title>
+    <title>Hyper Neuralese — Full-session cost benchmarks for Freehand</title>
     <meta
       name="description"
-      content="Run more work locally and send less context to your model. Install Hyper Neuralese alongside Freehand on Linux, with five animated dot-art grips to explore."
+      content="Compare estimated full-session AI costs from 14 verified Freehand sessions. Enter your rates and try one-call grouped tables with Hyperhand."
     />
     <meta name="theme-color" content="#090a12" />
     <meta
@@ -56,7 +56,7 @@
           ><img src="mark.svg" alt="" width="37" height="34" />Hyper Neuralese</a
         >
         <nav id="menu" aria-label="Main">
-          <a class="current" href="#overview">Overview</a><a href="#benchmarks">Benchmarks</a
+          <a class="current" href="#overview">Overview</a><a href="#cost">Session costs</a><a href="#records">Benchmarks</a
           ><a href="#install">Install</a><a href="#faq">FAQ</a>
         </nav>
         <div class="actions">
@@ -73,10 +73,8 @@
         <div class="intro">
           <div class="eyebrow"><i></i>Freehand CLI extension</div>
           <h1>Hyper<br /><span>Neuralese</span></h1>
-          <p>
-            Use fewer tokens in Freehand. Run checks locally, send only the context that matters, and keep
-            your regular CLI intact.
-          </p>
+          <p>Run checks locally with Hyperhand for Freehand. In 14 live sessions, estimated cost per verified task fell <strong>86.1% for grouped tables</strong> and <strong>23.1% for Python repairs</strong> at example rates.</p>
+          <a class="cost-link" href="#cost">Compare full-session costs at your rates ↓</a>
           <div class="ctas">
             <a class="button primary" href="#install"
               ><svg><use href="#cli" /></svg>Get started</a
@@ -110,6 +108,38 @@
         </div>
       </section>
       <section class="wrap results" id="benchmarks">
+        <div id="cost" class="cost-panel">
+          <div class="eyebrow"><i></i>14 live sessions · 14 verified</div>
+          <div class="section-title">
+            <h2>Full-session AI costs</h2>
+            <a href="https://github.com/TheAbsoluteInterface/freehand-hyperneuralese/blob/main/bench/v2/sessions.jsonl">Session counters <svg class="small"><use href="#arrow" /></svg></a>
+          </div>
+          <p>From the first prompt to the final answer, including every model turn. These estimates price measured tokens per verified task, not just the opening prompt.</p>
+          <div class="cost-grid" aria-live="polite" aria-atomic="true">
+            <article data-before="15664,0,2101" data-after="2840,0,160" data-passed="4">
+              <h3>Grouped tables</h3>
+              <strong>86.1% lower</strong>
+              <div class="cost-amount"><span>$0.006542</span> → <b>$0.000910</b></div>
+              <p><code>hyperhand -p</code> → <code>hyperhand table</code>. High effort in both. One model call instead of three, then local arithmetic and verification.</p>
+              <small>4 pairs · 17,765 → 3,000 tokens · 83.1% fewer</small>
+            </article>
+            <article data-before="14650,9074,2439" data-after="12680,7829,1578" data-passed="3">
+              <h3>Python repairs</h3>
+              <strong>23.1% lower</strong>
+              <div class="cost-amount"><span>$0.009251</span> → <b>$0.007118</b></div>
+              <p><code>--effort high</code> → <code>--effort low</code> with the same local failure brief. A settings comparison, not a new default. Public and held-out checks passed.</p>
+              <small>3 pairs · 26,163 → 22,087 tokens · 15.6% fewer</small>
+            </article>
+          </div>
+          <div class="pricing" hidden>
+            <div><h3>Try your rates</h3><small>USD per million tokens</small></div>
+            <label>Input<input type="number" min="0" max="100000" step="any" value="1" required /></label>
+            <label>Cached input<input type="number" min="0" max="100000" step="any" value="0.10" required /></label>
+            <label>Output<input type="number" min="0" max="100000" step="any" value="5" required /></label>
+            <button type="button">Reset</button>
+          </div>
+          <p class="note">Example rates: $1 input, $0.10 cached input, $5 output per million tokens. Not provider prices, an invoice or subscription savings. Small sample on gpt-6.3-astra using Freehand 0.1.5; results vary by task and cache. <a href="https://github.com/TheAbsoluteInterface/freehand-hyperneuralese#full-session-ai-costs">Method and commands ↗</a></p>
+        </div>
         <div class="section-title">
           <h2>Local benchmark records</h2>
           <a href="https://github.com/TheAbsoluteInterface/freehand-hyperneuralese/blob/main/bench/v2/records.json">Raw data <svg class="small"><use href="#arrow" /></svg></a>
@@ -258,6 +288,10 @@ python3 install.py</code></pre>
           <h2>Questions?</h2>
         </div>
         <div class="questions">
+          <details>
+            <summary>How do I use one-call tables?</summary>
+            <p>Run <code>hyperhand table sales.csv totals.json "Group by store, sum qty times price as revenue, round once to cents half-up"</code>. Use a new output path. The model sees the task and column names plus standard Freehand context. Hyperhand checks the arithmetic locally; review the plan to confirm it matches your intent.</p>
+          </details>
           <details>
             <summary>What changes when I launch Hyper mode?</summary>
             <p>

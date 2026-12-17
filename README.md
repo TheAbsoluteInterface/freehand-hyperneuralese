@@ -4,11 +4,25 @@
 
 **`hyperhand`** opens Freehand with a rotating dot-art globe, compact startup instructions and local tools for tables and Python repairs. Your existing **`freehand`** command still opens ordinary Freehand.
 
-[Interactive website](https://theabsoluteinterface.github.io/freehand-hyperneuralese/) · [Install](#install) · [Commands](#commands) · [Uninstall](#uninstall) · [♥ Sponsor the project](https://github.com/sponsors/TheAbsoluteInterface)
+[Full-session cost calculator](https://theabsoluteinterface.github.io/freehand-hyperneuralese/#cost) · [Install](#install) · [Commands](#commands) · [Uninstall](#uninstall) · [♥ Sponsor](https://github.com/sponsors/TheAbsoluteInterface)
 
-In small [upstream Freehand trials](#what-was-measured), the local workflows used **36.6% fewer total tokens on grouped tables** and **27.1% fewer on Python repairs** than the v1.1 command. Results vary. The animation runs locally, without a model call.
+**86.1% lower estimated AI cost for grouped tables** and **23.1% lower for Python repairs** at the example rates below. All 14 live sessions passed independent checks. These are two opt-in workflows, not savings on every conversation.
 
 <br clear="right">
+
+## Full-session AI costs
+
+| Cost per verified task | Before | After | Estimated savings | Measured total tokens |
+|---|---:|---:|---:|---:|
+| Grouped tables · 4 pairs | $0.006542 | $0.000910 | **86.1%** | 17,765 → 3,000 (−83.1%) |
+| Python repairs · 3 pairs | $0.009251 | $0.007118 | **23.1%** | 26,163 → 22,087 (−15.6%) |
+
+**Illustrative USD per million tokens: $1 uncached input, $0.10 cached input, $5 output.** These are not quoted model prices, an invoice or a prediction of subscription usage. [Enter your rates](https://theabsoluteinterface.github.io/freehand-hyperneuralese/#cost) · [All 14 anonymous counter records](bench/v2/sessions.jsonl) · [Reproduce or reprice](bench/v2/SESSIONS.md).
+
+- **Tables:** `hyperhand -p` vs. the new `hyperhand table` at high effort. One planning call instead of three calls, followed by local calculation, independent arithmetic checks and a local receipt. Two sales and two returns pairs.
+- **Repairs:** `--effort high` vs. `--effort low`, one pair each for planning, billing and streaming. Both used the same local failure brief. This tests an existing setting, not a change in default reasoning. Only try low effort when you can check the result; harder tasks may need more reasoning or retries.
+
+We counted the full Freehand usage from prompt to final response, including cached context and output across all turns. Costs divide all attempts by verified successes; token counts are totals per arm. Small live sample on `gpt-6.3-astra` with Freehand 0.1.5. Results vary and don't stack with older trials.
 
 ## Install
 
@@ -90,6 +104,17 @@ Chat normally. The [compact instruction](resources/AGENTS.md) loads automaticall
 | `/usage` · `/resume` | Use Freehand's usage and conversation controls. |
 
 **Example prompt:** `Write totals for sales.csv grouped by store to totals.csv. Sum price times quantity. Verify the file and round to two decimals half-even.` Clear requests like this get a short `hn group` hint. This doesn't run a tool by itself. Unrelated prompts get no routing hint.
+
+**One planning turn, local verification:** give Hyperhand an input, a **new** output path and a description. This is a separate terminal command, not an automatic chat setting.
+
+```bash
+hyperhand table sales.csv totals.json \
+  'Group by store, count rows as lines, sum qty times price as revenue, round once to cents half-up.'
+```
+
+For CSV or JSON tables with one grouping key, optional row count, sums and two-column products. Choose integer totals or round once to cents (half-even or half-up). The planner gets the task and column names, not the data rows, plus normal Freehand context. Tools are disabled for the planning turn. The model cannot choose paths. Local code checks the plan format, recomputes with fractions, checks the input digest and publishes a verified file without replacing an existing one. Requires hard-link support. Inspect the reported plan: arithmetic checks **cannot verify your intent**. An invalid plan stops without automatically spending another turn. Add `--json` for Freehand events and usage.
+
+**For bounded Python repairs:** launch `hyperhand --effort low` if supported by your model, then use `/hnfix PACKAGE TASK` to review the brief. Review the patch and rerun the tests independently. See the [exact headless comparison](bench/v2/SESSIONS.md).
 
 **Prefer no model call?** Run the computation directly in Bash:
 
@@ -188,7 +213,7 @@ Each example got smaller. The original task text and README files are unchanged.
 | billing | 539 → 463 | 14.1% |
 | stream | 409 → 361 | 11.7% |
 
-For context, the older `1f371db` and `4d5d98d` baselines measured 298, 1,885 and 430 tokens respectively. No new provider calls were made. Counts cover each piece of text once, not framing, cached inputs, repeated turns, model outputs or cost. Do not add these reductions to historical percentages. New matched live runs with correctness checks would be necessary to demonstrate improved end-to-end totals.
+For context, the older `1f371db` and `4d5d98d` baselines measured 298, 1,885 and 430 tokens respectively. This offline comparison made no provider calls. Counts cover each piece of text once, not framing, cached inputs, repeated turns, model outputs or cost. Do not add these reductions to historical percentages. See [full-session AI costs](#full-session-ai-costs) for the separate live comparisons.
 
 ### Local startup records
 

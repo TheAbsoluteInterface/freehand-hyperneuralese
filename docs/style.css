@@ -933,3 +933,47 @@ footer span {
   .record-intro p { font-size: 14px; }
   .results .section-title { flex-wrap: wrap; gap: 8px; }
 }
+
+/* Full-session results are readable even without the interactive calculator. */
+.intro strong, .cost-panel code, .cost-panel .note a { color: var(--aqua); }
+.cost-link { display: inline-block; margin-top: 14px; color: #ccb8ff; font-weight: 600; font-size: 15px; }
+.cost-link:hover, .cost-panel .note a:hover { text-decoration: underline; }
+#cost, #records { scroll-margin-top: 24px; }
+.cost-panel .section-title { margin: 14px 0; flex-wrap: wrap; gap: 12px; }
+.cost-panel .section-title h2 { font-size: clamp(32px, 4vw, 52px); }
+.cost-panel > p { max-width: 760px; }
+.cost-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 24px 0 16px; }
+.cost-grid article {
+  padding: clamp(20px, 3vw, 38px); border-radius: 19px; border: 1px solid #254146;
+  background: radial-gradient(ellipse at 0 0, #12323a, transparent 76%), #10141f;
+  min-width: 0; overflow-wrap: anywhere;
+}
+.cost-grid article + article {
+  background: radial-gradient(ellipse at 0 0, #2b214a, transparent 76%), #141322;
+  border-color: #403455;
+}
+.cost-grid h3 { font-size: 22px; }
+.cost-grid strong { display: block; color: var(--aqua); font: 700 clamp(38px, 4.8vw, 64px)/1.1 var(--display); letter-spacing: -.055em; margin: 16px 0 9px; }
+.cost-grid article + article :is(strong, code) { color: #c7afff; }
+.cost-amount { font: 500 clamp(15px, 1.65vw, 22px) var(--mono); }
+.cost-amount span { color: #b6b6ce; }
+.cost-grid p { font-size: 15px; margin: 22px 0 14px; }
+.cost-grid small { display: block; border-top: 1px solid #ffffff20; padding-top: 15px; color: #c4c4d5; }
+.pricing:not([hidden]) { display: grid; grid-template-columns: 1.6fr repeat(3, 1fr) auto; gap: 16px; align-items: end; padding: 22px; background: #10111e; border: 1px solid var(--line); border-radius: 15px; }
+.pricing h3 { font-size: 21px; }
+.pricing label { font-size: 13px; color: var(--muted); min-width: 0; }
+.pricing input, .pricing button { font: 16px var(--mono); color: inherit; background: #090a12; border: 1px solid #41425d; border-radius: 8px; height: 42px; padding: 0 11px; }
+.pricing input { display: block; color: var(--ink); width: 100%; margin-top: 6px; }
+.pricing input:invalid { border-color: #ff978f; }
+.pricing button { color: var(--aqua); cursor: pointer; }
+.pricing button:hover { background: #1a2533; }
+.cost-panel .note { max-width: 960px; }
+@media (min-width: 801px) and (max-width: 1120px) {
+  nav { margin: 0; gap: 14px; font-size: 13px; }
+}
+@media (max-width: 800px) {
+  .cost-grid { grid-template-columns: 1fr; }
+  .pricing:not([hidden]) { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 16px; gap: 10px; }
+  .pricing > div, .pricing button { grid-column: 1/-1; }
+  .pricing input { padding: 0 5px; }
+}

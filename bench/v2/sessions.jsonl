@@ -1,0 +1,14 @@
+{"pair": 1, "task": "ledger", "arm": "before", "seconds": 14.378, "input_tokens": 3717, "cached_tokens": 0, "output_tokens": 336, "model_calls": 3, "tool_calls": 2, "done": true, "verified": true, "retries": 0}
+{"pair": 1, "task": "ledger", "arm": "after", "seconds": 2.346, "input_tokens": 709, "cached_tokens": 0, "output_tokens": 33, "model_calls": 1, "tool_calls": 0, "done": true, "verified": true, "retries": 0}
+{"pair": 2, "task": "ledger", "arm": "after", "seconds": 2.642, "input_tokens": 707, "cached_tokens": 0, "output_tokens": 33, "model_calls": 1, "tool_calls": 0, "done": true, "verified": true, "retries": 0}
+{"pair": 2, "task": "ledger", "arm": "before", "seconds": 19.568, "input_tokens": 3888, "cached_tokens": 0, "output_tokens": 551, "model_calls": 3, "tool_calls": 2, "done": true, "verified": true, "retries": 0}
+{"pair": 1, "task": "returns", "arm": "before", "seconds": 20.358, "input_tokens": 4049, "cached_tokens": 0, "output_tokens": 613, "model_calls": 3, "tool_calls": 2, "done": true, "verified": true, "retries": 0}
+{"pair": 1, "task": "returns", "arm": "after", "seconds": 2.446, "input_tokens": 711, "cached_tokens": 0, "output_tokens": 39, "model_calls": 1, "tool_calls": 0, "done": true, "verified": true, "retries": 0}
+{"pair": 2, "task": "returns", "arm": "after", "seconds": 3.145, "input_tokens": 713, "cached_tokens": 0, "output_tokens": 55, "model_calls": 1, "tool_calls": 0, "done": true, "verified": true, "retries": 0}
+{"pair": 2, "task": "returns", "arm": "before", "seconds": 17.972, "input_tokens": 4010, "cached_tokens": 0, "output_tokens": 601, "model_calls": 3, "tool_calls": 2, "done": true, "verified": true, "retries": 0}
+{"pair": 1, "task": "coding", "arm": "before", "seconds": 26.638, "input_tokens": 9931, "cached_tokens": 4603, "output_tokens": 1055, "model_calls": 3, "tool_calls": 2, "done": true, "verified": true, "retries": 0}
+{"pair": 1, "task": "coding", "arm": "after", "seconds": 18.825, "input_tokens": 8481, "cached_tokens": 4050, "output_tokens": 637, "model_calls": 3, "tool_calls": 2, "done": true, "verified": true, "retries": 0}
+{"pair": 1, "task": "billing", "arm": "after", "seconds": 14.253, "input_tokens": 6812, "cached_tokens": 2273, "output_tokens": 461, "model_calls": 3, "tool_calls": 2, "done": true, "verified": true, "retries": 0}
+{"pair": 1, "task": "billing", "arm": "before", "seconds": 21.496, "input_tokens": 7903, "cached_tokens": 2695, "output_tokens": 745, "model_calls": 3, "tool_calls": 2, "done": true, "verified": true, "retries": 0}
+{"pair": 1, "task": "stream", "arm": "before", "seconds": 18.267, "input_tokens": 5890, "cached_tokens": 1776, "output_tokens": 639, "model_calls": 3, "tool_calls": 2, "done": true, "verified": true, "retries": 0}
+{"pair": 1, "task": "stream", "arm": "after", "seconds": 16.485, "input_tokens": 5216, "cached_tokens": 1506, "output_tokens": 480, "model_calls": 3, "tool_calls": 2, "done": true, "verified": true, "retries": 0}

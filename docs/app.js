@@ -326,3 +326,28 @@ new IntersectionObserver(([entry]) => {
   visible = entry.isIntersecting;
   sync();
 }).observe(canvas);
+
+// Reprice measured counters. Each triple is [uncached input, cached input, output].
+const pricing = document.querySelector('.pricing');
+const rates = Array.from(pricing.querySelectorAll('input'));
+function reprice() {
+  const valid = rates.every(input => input.validity.valid);
+  for (const card of document.querySelectorAll('.cost-grid article')) {
+    const cost = key => card.dataset[key].split(',').reduce((sum, n, i) =>
+      sum + Number(n) * rates[i].valueAsNumber, 0) / (1e6 * Number(card.dataset.passed));
+    const before = cost('before'), after = cost('after');
+    const change = before ? (after / before - 1) * 100 : 0;
+    const usd = n => !valid ? '—' : (n && n < 0.000001 ? '<$0.000001' : '$' + n.toFixed(6));
+    card.querySelector('strong').textContent = !valid ? 'Check rates' : !before ? 'No baseline' :
+      Math.abs(change) < 0.05 ? 'No change' : Math.abs(change).toFixed(1) + (change < 0 ? '% lower' : '% higher');
+    card.querySelector('span').textContent = usd(before);
+    card.querySelector('b').textContent = usd(after);
+  }
+}
+pricing.addEventListener('input', reprice);
+pricing.querySelector('button').addEventListener('click', () => {
+  for (const input of rates) input.value = input.defaultValue;
+  reprice();
+});
+pricing.hidden = false;
+reprice();
