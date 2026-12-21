@@ -3,15 +3,18 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Hyper Neuralese — Rust token benchmarks &amp; session costs for Freehand</title>
+    <title>Hyperhand — One-call Rust repairs for Freehand</title>
     <meta
       name="description"
       content="See how Hyperhand cut Rust session tokens by 89.1% on DeepSeek Flash and 67.9% on gpt-6.3-astra in separate trials. Compare tasks and price the measured usage."
     />
+    <meta property="og:title" content="Hyperhand · One call per Rust repair" />
+    <meta property="og:description" content="Play back six paired Rust trials and price full sessions. Preview and approve the same patch in one model call." />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#090a12" />
     <meta
       property="og:image"
-      content="https://theabsoluteinterface.github.io/freehand-hyperneuralese/preview.png"
+      content="https://theabsoluteinterface.github.io/freehand-hyperneuralese/preview.png?v=boost"
     />
     <link rel="icon" href="mark.svg" />
     <link rel="preload" as="font" href="fonts/space-grotesk.woff2" type="font/woff2" crossorigin />
@@ -25,9 +28,9 @@
         }
       </style></noscript
     >
-    <link rel="stylesheet" href="style.css?v=rust1" />
+    <link rel="stylesheet" href="style.css?v=boost" />
     <script defer src="geometry.js"></script>
-    <script defer src="app.js?v=rust1"></script>
+    <script defer src="app.js?v=boost"></script>
   </head>
   <body id="overview">
     <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -53,11 +56,11 @@
     <header>
       <div class="wrap nav">
         <a href="#overview" class="brand"
-          ><img src="mark.svg" alt="" width="37" height="34" />Hyper Neuralese</a
+          ><img src="mark.svg" alt="" width="37" height="34" />Hyperhand</a
         >
         <nav id="menu" aria-label="Main">
-          <a class="current" href="#overview">Overview</a><a href="#benchmarks">Benchmarks</a><a href="#cost">Session costs</a
-          ><a href="#install">Install</a><a href="#faq">FAQ</a>
+          <a class="current" href="#replay">Replay</a><a href="#benchmarks">Benchmarks</a><a href="#cost">Session costs</a
+          ><a href="#install">Install</a><a href="#review">Demo</a>
         </nav>
         <div class="actions">
           <a class="donate" href="https://github.com/sponsors/TheAbsoluteInterface"
@@ -71,20 +74,17 @@
     <main>
       <section class="wrap hero" aria-label="Introduction">
         <div class="intro">
-          <div class="eyebrow"><i></i>Freehand CLI extension</div>
-          <h1>Hyper<br /><span>Neuralese</span></h1>
-          <p>Hyperhand turns single-file Rust repairs into one model call. In separate trials, it used <strong>89.1% fewer tokens on DeepSeek Flash</strong> and <strong>67.9% fewer on gpt-6.3-astra</strong>. <a href="#benchmarks">See the trials ↓</a></p>
-          <a class="cost-link" href="#cost">Compare full-session costs at your rates ↓</a>
+          <div class="eyebrow"><i></i>Hyperhand &nbsp; / &nbsp; Freehand CLI</div>
+          <h1>One call per fix. <br /><span>89.1%</span> <br />fewer tokens.</h1>
+          <p>Hyperhand cut total usage from 24,144 to 2,635 tokens across four <strong>DeepSeek Flash</strong> Rust repairs. Two patches needed offline replay.</p>
           <div class="ctas">
-            <a class="button primary" href="#install"
-              ><svg><use href="#cli" /></svg>Get started</a
-            ><a class="button" href="https://github.com/TheAbsoluteInterface/freehand-hyperneuralese"
-              ><svg><use href="#gh" /></svg>View on GitHub<svg class="small"><use href="#arrow" /></svg
-            ></a>
+            <a class="button primary" href="#install"><svg><use href="#cli" /></svg>Get Hyperhand</a>
+            <a class="button" href="#replay">Replay the run <svg class="small"><use href="#down" /></svg></a>
           </div>
-          <div class="platform">Linux <b>·</b> Bash <b>·</b> Python 3.10+ <b>·</b> MIT license</div>
+          <div class="platform"><a href="https://github.com/TheAbsoluteInterface/freehand-hyperneuralese"><svg><use href="#gh" /></svg> GitHub</a> <b>/</b> Linux <b>/</b> MIT <b>/</b> <a href="#cost">Price a session ↗</a></div>
         </div>
         <div class="art">
+          <div class="scope" aria-hidden="true"></div>
           <div class="scene">
             <canvas
               id="orbit"
@@ -107,10 +107,29 @@
           </div>
         </div>
       </section>
+      <section class="wrap playback" id="replay" aria-labelledby="run-title">
+        <div class="run-head">
+          <h2 id="run-title">Token replay</h2>
+          <label hidden>Run <select id="run-picker" aria-label="Choose a recorded benchmark"></select></label>
+        </div>
+        <div class="run-grid">
+          <div class="tracks">
+            <div>Ordinary Hyperhand <b id="run-before">24,144</b></div>
+            <div class="track"><i></i></div>
+            <div>Rust patch <b id="run-after">2,635</b></div>
+            <div class="track fast"><i></i></div>
+          </div>
+          <div class="readout">
+            <div><b id="saved">21,509</b> tokens saved</div>
+            <button id="replay-button" hidden>▶ Replay savings</button>
+          </div>
+        </div>
+        <p id="run-note" aria-live="polite">DeepSeek Flash · 4 pairs · 2 patches recovered offline. Includes cached input. Playback uses recorded counts, not live requests.</p>
+      </section>
       <section class="wrap results" id="benchmarks">
         <section class="rust-board" aria-labelledby="rust-title">
-          <div class="eyebrow"><i></i>Freehand 0.1.6 · 6 paired trials</div>
-          <h2 id="rust-title">Rust repairs in one call</h2>
+          <div class="eyebrow"><i></i>01 / Benchmarks · Freehand 0.1.6</div>
+          <h2 id="rust-title">Six fixes. Two workflows.</h2>
           <p>Same model, same starting file, two workflows. We compared ordinary Hyperhand (<code>-p</code>) with <code>hyperhand rust</code> across the entire session. Each model ran different tasks, so compare within each table.</p>
           <div class="metric-switch" role="group" aria-label="Compare session metrics" hidden>
             <button aria-pressed="true">All tokens</button><button aria-pressed="false">Excluding cache</button><button aria-pressed="false">Output tokens</button><button aria-pressed="false">Model calls</button><button aria-pressed="false">Tool calls</button>
@@ -172,13 +191,39 @@
           </article>
           <a class="textlink" href="https://github.com/TheAbsoluteInterface/freehand-hyperneuralese/blob/main/bench/rust/README.md">Try a Rust patch and verify it locally ↗</a>
         </section>
+        <section id="review" class="review-demo" aria-labelledby="demo-title">
+          <div>
+            <div class="eyebrow"><i></i>New / Rust review mode</div>
+            <h2 id="demo-title">See the diff. <br />Skip the rerun.</h2>
+            <p>Run <code>hyperhand rust</code> with <code>--review</code>. Type <code>yes</code> to write the exact patch on screen, or press Enter to cancel. Neither choice sends another request.</p>
+            <a href="#install" class="textlink">Install or upgrade ↗</a>
+          </div>
+          <div class="demo-terminal">
+            <div><span>● ● ●</span> &nbsp; Local demo / no file access</div>
+            <pre><code><b>$</b> hyperhand rust src/lib.rs \
+  "Allow runs of 255 bytes" --review
+
+<em>@@ byte_runs · lib.rs @@</em>
+<del>- while i &lt; input.len() &amp;&amp; input[i] == b &amp;&amp; n &lt; 254 {</del>
+<ins>+ while i &lt; input.len() &amp;&amp; input[i] == b &amp;&amp; n &lt; 255 {</ins></code></pre>
+            <output id="choice">Apply this patch? Try either choice.</output>
+            <div class="demo-actions" hidden><button>Yes, apply</button><button>Cancel</button><button hidden>Try again</button></div>
+          </div>
+        </section>
         <div id="cost" class="cost-panel">
-          <div class="eyebrow"><i></i>26 sessions · 13 paired tasks</div>
+          <div class="eyebrow"><i></i>02 / Pricing · 26 sessions</div>
           <div class="section-title">
             <h2>Full-session AI costs</h2>
             <a href="https://github.com/TheAbsoluteInterface/freehand-hyperneuralese/blob/main/bench/v2/sessions.jsonl">Table &amp; Python counters <svg class="small"><use href="#arrow" /></svg></a>
           </div>
           <p>Enter your rates to estimate cost per verified task, including every turn. Each comparison uses the same rates for both workflows. Two Rust results required offline replay.</p>
+          <div class="pricing" hidden>
+            <div><h3>Try your rates</h3><small>USD per million tokens</small></div>
+            <label>Input<input type="number" min="0" max="100000" step="any" value="1" required /></label>
+            <label>Cached input<input type="number" min="0" max="100000" step="any" value="0.10" required /></label>
+            <label>Output<input type="number" min="0" max="100000" step="any" value="5" required /></label>
+            <button type="button">Reset</button>
+          </div>
           <div class="cost-grid" aria-live="polite" aria-atomic="true">
             <article data-before="7545,14464,2135" data-after="2033,0,602" data-passed="4">
               <h3>Rust · DeepSeek Flash</h3>
@@ -209,13 +254,7 @@
               <small>3 pairs · 26,163 → 22,087 tokens · 15.6% fewer</small>
             </article>
           </div>
-          <div class="pricing" hidden>
-            <div><h3>Try your rates</h3><small>USD per million tokens</small></div>
-            <label>Input<input type="number" min="0" max="100000" step="any" value="1" required /></label>
-            <label>Cached input<input type="number" min="0" max="100000" step="any" value="0.10" required /></label>
-            <label>Output<input type="number" min="0" max="100000" step="any" value="5" required /></label>
-            <button type="button">Reset</button>
-          </div>
+
           <p class="note">Example rates: $1 input, $0.10 cached input, $5 output per million tokens. Not provider prices, an invoice or subscription savings. Rust: Freehand 0.1.6. Tables and Python: gpt-6.3-astra on Freehand 0.1.5. Small samples; actual costs vary. <a href="#benchmarks">Rust counters ↑</a> <a href="https://github.com/TheAbsoluteInterface/freehand-hyperneuralese#full-session-ai-costs">Method and commands ↗</a></p>
         </div>
         <div class="section-title">
@@ -291,8 +330,8 @@
       </section>
       <section class="wrap split" id="install">
         <div>
-          <div class="eyebrow">Quick start</div>
-          <h2>One word: hyperhand.</h2>
+          <div class="eyebrow">03 / Quick start</div>
+          <h2>Launch Hyperhand.</h2>
           <p>
             Run these commands in Bash on Linux with Git, Python 3.10+, venv and pip. No sudo. The
             installer adds a standalone command and a private environment for the maintainer-approved Freehand release.
@@ -362,10 +401,14 @@ python3 install.py</code></pre>
       </section>
       <section class="wrap split" id="faq">
         <div>
-          <div class="eyebrow">Field notes</div>
+          <div class="eyebrow">04 / Field notes</div>
           <h2>Questions?</h2>
         </div>
         <div class="questions">
+          <details>
+            <summary>What does Rust review mode send?</summary>
+            <p>The entire selected Rust source (up to 32 KiB), task and normal Freehand context go to your configured provider. Check for secrets first. Use <code>--review</code> in an interactive terminal, without <code>--json</code> or <code>--apply</code>. Hyperhand checks edits and detects changed source before writing, but it does not compile or run the result. Review carefully and test in a trusted workspace.</p>
+          </details>
           <details>
             <summary>How do I use one-call tables?</summary>
             <p>Run <code>hyperhand table sales.csv totals.json "Group by store, sum qty times price as revenue, round once to cents half-up"</code>. Use a new output path. The model sees the task and column names plus standard Freehand context. Hyperhand checks the arithmetic locally; review the plan to confirm it matches your intent.</p>
@@ -434,8 +477,8 @@ python3 install.py</code></pre>
     </main>
     <footer class="wrap">
       <a href="#overview" class="brand"
-        ><img src="mark.svg" width="28" height="26" alt="" />Hyper Neuralese</a
-      ><span>Independent Freehand extension</span
+        ><img src="mark.svg" width="28" height="26" alt="" />Hyperhand</a
+      ><a href="#faq">FAQ</a
       ><a href="https://github.com/TheAbsoluteInterface/freehand-hyperneuralese">GitHub</a
       ><a href="https://github.com/TheAbsoluteInterface/freehand-hyperneuralese/blob/main/LICENSE"
         >MIT License</a

@@ -12,6 +12,8 @@
 
 [![Full-session tokens, ordinary Hyperhand vs Rust patch: DeepSeek Flash 24,144 → 2,635; gpt-6.3-astra 4,206 → 1,351](docs/rust-benchmarks.svg)](https://theabsoluteinterface.github.io/freehand-hyperneuralese/#benchmarks)
 
+**New · Review once, pay for one call.** Run `hyperhand rust src/lib.rs "Describe the fix" --review`. Type `yes` to write the patch you just saw or press Enter to cancel. [Try the local demo](https://theabsoluteinterface.github.io/freehand-hyperneuralese/#review) · [Replay a benchmark](https://theabsoluteinterface.github.io/freehand-hyperneuralese/#replay)
+
 ## Rust benchmarks
 
 Same model, source and task in each pair on Freehand 0.1.6. Counts include all turns and cached input once. **Bold numbers** show the one-call `hyperhand rust` workflow against ordinary `hyperhand -p`.
@@ -110,7 +112,7 @@ Press **1–5** to compare grips, **Space** to pause, **+ / −** to change spee
 
 ## Commands
 
-**Single-file Rust fixes:** `hyperhand rust src/lib.rs "Describe the expected behavior" --low` previews a patch; `--apply` writes instead. Sends the selected source, never runs the generated code. [Safety and paired Rust results](bench/rust/README.md) · [Find a file or function](MAP.md)
+**Single-file Rust fixes:** `hyperhand rust src/lib.rs "Describe the expected behavior" --low` previews a patch; add `--review` to approve that diff interactively or `--apply` for a direct write. Sends the selected source, never runs the generated code. [Safety and paired Rust results](bench/rust/README.md) · [Find a file or function](MAP.md)
 
 Chat normally. The [compact instruction](resources/AGENTS.md) loads automatically in Hyper mode only. It asks for focused reads, local computation and short reports without skipping warnings or verification.
 

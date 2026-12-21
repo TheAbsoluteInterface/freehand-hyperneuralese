@@ -40,3 +40,67 @@ fn single_pair_shorthand_uses_the_same_guards() {
         assert_eq!(patch("aa", bad), None);
     }
 }
+
+// Run the real CLI parser with a fake request function and an isolated source.
+// Each process reports the request count and the resulting file bytes.
+fn review(action: &str, flags: &[&str]) -> String {
+    let bridge = r#"
+import sys, tempfile, os
+from pathlib import Path
+sys.path[:0] = [str(Path('adapter').resolve()), str(Path.cwd())]
+import rust_patch as rust
+mode = sys.argv[1]
+calls = []
+def request(*args, **kwargs):
+    calls.append(1)
+    return [dict(status='done', usage=dict(tool_calls=0, model_calls=1), summary='["old","new"]')]
+def answer(prompt):
+    if mode == 'stale':
+        src.write_text('changed')
+        return 'yes'
+    if mode == 'interrupt': raise KeyboardInterrupt
+    if mode == 'eof': raise EOFError
+    return mode
+rust.request = request
+rust.input = answer
+sys.stdin.isatty = sys.stdout.isatty = lambda: mode != 'pipe'
+with tempfile.TemporaryDirectory() as d:
+    os.chdir(d)
+    src = Path('lib.rs')
+    src.write_text('old')
+    try: status = rust.main(None, ['lib.rs','task','--review',*sys.argv[2:]])
+    except SystemExit as e: status = e.code
+    print('RESULT',status,len(calls),src.read_text())
+"#;
+    let out = Command::new("python3")
+        .args(["-ISB", "-c", bridge, action])
+        .args(flags)
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    String::from_utf8(out.stdout).unwrap()
+}
+#[test]
+fn review_reuses_one_plan_and_keeps_stale_guard() {
+    let actual = review("yes", &[]);
+    assert!(actual.contains("-old\n\\ No newline at end of file\n+new\n"));
+    assert!(actual.ends_with("RESULT 0 1 new\n"));
+    assert!(review("stale", &[]).ends_with("RESULT 1 1 changed\n"));
+    for answer in ["", "Yes", "no", "eof", "interrupt"] {
+        assert!(review(answer, &[]).ends_with("RESULT 0 1 old\n"));
+    }
+}
+#[test]
+fn invalid_review_modes_never_call_the_model() {
+    for (mode, flags) in [
+        ("pipe", vec![]),
+        ("yes", vec!["--apply"]),
+        ("yes", vec!["--json"]),
+    ] {
+        assert!(review(mode, &flags).ends_with("RESULT 2 0 old\n"));
+    }
+}

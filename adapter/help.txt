@@ -6,6 +6,6 @@ Chat normally. Compact v1.1 defaults are on. Clear grouped CSV/JSON tasks get th
 /hnfix PACKAGE [TASK]       review a Python unittest failure brief before sending
 /status   /usage   /resume  standard Freehand controls
 Terminal: hyperhand table IN OUT "TASK"  (one planning turn; verify grouped sums locally)
-Terminal: hyperhand rust FILE.rs "TASK"  (one-call diff; --low saves effort; --apply writes; review and test separately)
+Terminal: hyperhand rust FILE.rs "TASK"  (one-call diff; --review asks before writing; --apply writes directly; test separately)
 Terminal: hyperhand hn --help  (offline tools)
 Separate sessions, settings and history. Uses your existing Freehand sign-in.

@@ -76,6 +76,27 @@ def replace(path, original, updated):
         tmp.unlink(missing_ok=True)
 
 
+def terminal(text):
+    return ''.join(c if c.isprintable() or c in '\n\t' else ascii(c)[1:-1] for c in text)
+
+
+def preview(path, before, after):
+    lines = difflib.unified_diff(before.splitlines(True), after.splitlines(True),
+                                 'a/' + str(path), 'b/' + str(path))
+    # Keep adjacent removals and insertions separate even without a final newline.
+    return ''.join(line if line.endswith('\n') else line + '\n\\ No newline at end of file\n'
+                   for line in lines)
+
+
+def confirm(diff):
+    print(terminal(diff), end='')
+    try:
+        return input('Apply this exact patch? Type yes to write, Enter to cancel: ') == 'yes'
+    except (EOFError, KeyboardInterrupt):
+        print()
+        return False
+
+
 def main(cli, args):
     parser = argparse.ArgumentParser(prog='hyperhand rust', description=(
         'Send one Rust source file and a task to your configured model. Preview a patch; '
@@ -83,9 +104,16 @@ def main(cli, args):
     parser.add_argument('source', type=Path)
     parser.add_argument('task')
     parser.add_argument('--apply', action='store_true', help='write the patch instead of previewing')
+    parser.add_argument('--review', action='store_true',
+                        help='preview, then type yes to apply the same patch in this terminal')
     parser.add_argument('--low', action='store_true', help='request low reasoning effort for this call only')
     parser.add_argument('--json', action='store_true')
     opts = parser.parse_args(args)
+    if opts.review:
+        if opts.apply or opts.json:
+            parser.error('--review cannot be combined with --apply or --json')
+        if not (sys.stdin.isatty() and sys.stdout.isatty()):
+            parser.error('--review requires an interactive terminal')
     events = []
     try:
         original = read_source(opts.source)
@@ -98,12 +126,16 @@ def main(cli, args):
                 or result['usage']['model_calls'] != 1):
             raise ValueError('patch planning failed; check the session log')
         updated = patch(original[0], result['summary'])
-        if opts.apply:
+        if not opts.apply:
+            msg = preview(opts.source, original[0], updated)
+        write = opts.apply
+        if opts.review:
+            write = confirm(msg)
+            if not write:
+                msg = 'Cancelled. No changes written.'
+        if write:
             replace(opts.source, original, updated)
             msg = f'Patched {opts.source}. Review the diff and run cargo test --offline in a trusted project.'
-        else:
-            msg = ''.join(difflib.unified_diff(original[0].splitlines(True), updated.splitlines(True),
-                                               'a/' + str(opts.source), 'b/' + str(opts.source)))
         result['summary'] = msg
     except (OSError, KeyError, TypeError, ValueError, RecursionError) as exc:
         if not events:
@@ -114,7 +146,5 @@ def main(cli, args):
         for event in events:
             print(json.dumps(event))
     else:
-        summary = events[-1]['summary']
-        print(''.join(c if c.isprintable() or c in '\n\t' else ascii(c)[1:-1] for c in summary),
-              file=sys.stdout if ok else sys.stderr)
+        print(terminal(events[-1]['summary']), file=sys.stdout if ok else sys.stderr)
     return 0 if ok else 1

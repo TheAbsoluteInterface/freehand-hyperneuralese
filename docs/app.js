@@ -382,3 +382,64 @@ metrics.forEach((button, index) => {
   });
 });
 $('.metric-switch').hidden = false;
+
+// Every replay comes from the visible benchmark rows, never a provider request.
+const picker = $('#run-picker');
+const playback = [];
+for (const card of document.querySelectorAll('.score')) {
+  const model = card.querySelector('h3').textContent;
+  for (const row of [card.querySelector('.sum'), ...card.querySelectorAll('tbody tr')]) {
+    const task = row.cells[0].textContent;
+    const label = task === 'Total' ? `All ${card.querySelectorAll('tbody tr').length} tasks` : task;
+    const entry = {
+      before: Number(row.dataset.base.split(',')[0]),
+      after: Number(row.dataset.patch.split(',')[0]),
+      label: `${model} · ${label}`,
+      caveat: card.querySelector('p').firstChild.textContent.trim()
+    };
+    playback.push(entry);
+  }
+}
+for (const entry of playback) picker.add(new Option(entry.label));
+let replayFrame;
+function replay(animate) {
+  cancelAnimationFrame(replayFrame);
+  const {before, after, label, caveat} = playback[picker.selectedIndex];
+  const difference = before - after;
+  const format = n => n.toLocaleString('en-US');
+  $('#run-before').textContent = format(before);
+  $('#run-after').textContent = format(after);
+  $('#run-note').textContent = `${label}. ${caveat} Includes cached input. Recorded counts, no API calls.`;
+  const fill = $('.track.fast i');
+  const counter = $('#saved');
+  const start = performance.now();
+  function draw(now) {
+    const t = Math.min(1, Math.max(0, (now - start) / 950));
+    const saved = Math.round(difference * (1 - (1 - t) ** 3));
+    fill.style.transform = `scaleX(${1 - saved / before})`;
+    counter.textContent = format(saved);
+    if (t < 1) replayFrame = requestAnimationFrame(draw);
+  }
+  draw(start + (animate && !reduce.matches ? 0 : 1000));
+}
+picker.parentElement.hidden = false;
+$('#replay-button').hidden = false;
+picker.onchange = $('#replay-button').onclick = () => replay(true);
+replay(false);
+
+const demoActions = $('.demo-actions');
+const demoPrompt = $('#choice').textContent;
+const demoMessages = [
+  'Demo: 254 → 255 approved. No second request. No files changed.',
+  'Demo: cancelled. No second request. No files changed.',
+  demoPrompt
+];
+demoActions.hidden = false;
+[...demoActions.children].forEach((button, index) => {
+  button.onclick = () => {
+    $('#choice').textContent = demoMessages[index];
+    const reset = index === 2;
+    [...demoActions.children].forEach((b, i) => { b.hidden = i === 2 ? reset : !reset; });
+    demoActions.querySelector('button:not([hidden])').focus();
+  };
+});

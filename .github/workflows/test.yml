@@ -16,5 +16,9 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}
+      - name: Rust patch and review guards
+        run: |
+          rustc --edition=2021 --test bench/rust/guards.rs -o "$RUNNER_TEMP/guards"
+          "$RUNNER_TEMP/guards"
       - run: bash tests/install.sh
       - run: bash tests/upgrade.sh
