@@ -14,6 +14,56 @@ import night_grips
 class Adapter(unittest.TestCase):
     task = 'Write totals for sales.csv grouped by region to out.csv. Verify two decimals half-even.'
 
+    def test_rejected_stream_stops_without_retry_or_transport_fallback(self):
+        from freehand.runtime import agent
+        with patch.object(agent, 'NON_RETRYABLE_CODES', agent.NON_RETRYABLE_CODES.copy()), \
+                patch.object(agent.Agent, 'failure_text', agent.Agent.failure_text):
+            agent.NON_RETRYABLE_CODES.discard('invalid_prompt')
+            launch.handle_invalid_prompt()
+            launch.handle_invalid_prompt()
+            client = Mock(meta={}, edited_pending=False, _last_transport='websocket', _ws_off=False)
+            client._retry_limit.return_value = 6
+            client.credentials.return_value = ('test', 'api_key')
+            body = '{"type":"error","error":{"code":"invalid_prompt","message":"Prompt rejected."}}'
+            client._send_request.side_effect = agent.StreamFailure('invalid_prompt', body)
+            with self.assertRaises(agent.ModelError) as err:
+                agent.Agent.call_model(client)
+            client._send_request.assert_called_once()
+            client._backoff.assert_not_called()
+            client.fallback_http.assert_not_called()
+            text = agent.Agent.failure_text(client, err.exception)
+            self.assertIn('invalid_prompt', text)
+            self.assertIn('Prompt rejected.', text)
+            self.assertNotIn('could not be read', text)
+            client._send_request.side_effect = [agent.StreamInterrupted('interrupted'), {'ok': True}]
+            self.assertEqual(agent.Agent.call_model(client), {'ok': True})
+            client._backoff.assert_called_once()
+
+    def test_compact_templates_for_new_sessions_only(self):
+        from freehand import session
+        for table in (False, True):
+            target = SimpleNamespace(PROMPT=session.PROMPT)
+            launch.select_prompt(target, table=table)
+            self.assertNotEqual(target.PROMPT, session.PROMPT)
+            text = target.PROMPT.read_text(encoding='utf-8')
+            self.assertLess(len(text), len(session.PROMPT.read_text(encoding='utf-8')))
+            if table:
+                self.assertIn('JSON', text)
+                self.assertNotIn('{transcript_path}', text)
+            else:
+                self.assertIn('{transcript_path}', text)
+                self.assertIn('{image_part}', text)
+
+    def test_never_change_a_custom_prompt(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            custom = Path(tmp) / 'prompt.md'
+            custom.write_text('Keep my instructions.', encoding='utf-8')
+            for table in (False, True):
+                target = SimpleNamespace(PROMPT=custom)
+                launch.select_prompt(target, table=table)
+                self.assertEqual(target.PROMPT, custom)
+            self.assertEqual(custom.read_text(), 'Keep my instructions.')
+
     def test_route_once(self):
         result = launch.optimize(self.task)
         self.assertIn('--round 2 half-even --verify', result)

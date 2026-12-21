@@ -1,0 +1,1 @@
+Encode bytes into (count, byte) pairs, count 1..=255. Adjacent equal inputs merge into one run up to 255, then split. Empty input yields empty vector. Every input byte appears exactly once across runs in order; counts are never 0 or above 255.

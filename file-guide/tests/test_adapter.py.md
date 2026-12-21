@@ -1,0 +1,7 @@
+# [tests/test_adapter.py](../../tests/test_adapter.py)
+
+Prompt gating, command routing, usage formatting and rejection behavior.
+
+[`Adapter`](../../tests/test_adapter.py#L14) · [`test_rejected_stream_stops_without_retry_or_transport_fallback`](../../tests/test_adapter.py#L17) · [`test_compact_templates_for_new_sessions_only`](../../tests/test_adapter.py#L42) · [`test_never_change_a_custom_prompt`](../../tests/test_adapter.py#L57) · [`test_route_once`](../../tests/test_adapter.py#L67) · [`test_no_implicit_rules`](../../tests/test_adapter.py#L72) · [`test_local_review`](../../tests/test_adapter.py#L77) · [`test_frames`](../../tests/test_adapter.py#L90) · [`test_startup`](../../tests/test_adapter.py#L99) · [`test_native_say_sanitizes_local_review_output`](../../tests/test_adapter.py#L117) · [`test_custom_banner_sanitizes_model_plan_and_path`](../../tests/test_adapter.py#L125) · [`test_configured_adapter_preserves_native_dispatch_and_shared_auth`](../../tests/test_adapter.py#L143) · [`test_unknown_freehand_version_is_rejected_before_patching`](../../tests/test_adapter.py#L185) · [`test_usage_note_preserves_counters_and_does_not_intercept_other_notes`](../../tests/test_adapter.py#L194) · [`test_real_agent_note_delivery_and_logs`](../../tests/test_adapter.py#L209) · [`test_fast_paths_still_reject_unsupported_versions`](../../tests/test_adapter.py#L230) · [`test_verified_hint_uses_requested_aggregates`](../../tests/test_adapter.py#L235) · [`test_timed_out_brief_stays_local`](../../tests/test_adapter.py#L244)
+
+[File map](../../MAP.md)

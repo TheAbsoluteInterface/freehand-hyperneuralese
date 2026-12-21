@@ -2,27 +2,44 @@
 
 <img align="right" src="assets/night.gif" width="212" alt="Night 01: a jointed dot-art hand holds a rotating turquoise globe with a violet orbit and gold satellite">
 
-**`hyperhand`** opens Freehand with a rotating dot-art globe, compact startup instructions and local tools for tables and Python repairs. Your existing **`freehand`** command still opens ordinary Freehand.
+**`hyperhand`** opens Freehand with a rotating dot-art globe, compact startup instructions and local tools for tables, Rust and Python repairs. Your existing **`freehand`** command still opens ordinary Freehand.
 
-[Full-session cost calculator](https://theabsoluteinterface.github.io/freehand-hyperneuralese/#cost) · [Install](#install) · [Commands](#commands) · [Uninstall](#uninstall) · [♥ Sponsor](https://github.com/sponsors/TheAbsoluteInterface)
+[Interactive benchmarks](https://theabsoluteinterface.github.io/freehand-hyperneuralese/#benchmarks) · [Full-session cost calculator](https://theabsoluteinterface.github.io/freehand-hyperneuralese/#cost) · [Install](#install) · [Commands](#commands) · [Uninstall](#uninstall) · [♥ Sponsor](https://github.com/sponsors/TheAbsoluteInterface)
 
-**86.1% lower estimated AI cost for grouped tables** and **23.1% lower for Python repairs** at the example rates below. All 14 live sessions passed independent checks. These are two opt-in workflows, not savings on every conversation.
+**One model call per Rust repair.** In six paired trials, the Rust workflow used **89.1% fewer tokens on DeepSeek Flash** and **67.9% fewer on gpt-6.3-astra**. Different tasks per model; these are workflow savings, not a model ranking.
 
 <br clear="right">
+
+[![Full-session tokens, ordinary Hyperhand vs Rust patch: DeepSeek Flash 24,144 → 2,635; gpt-6.3-astra 4,206 → 1,351](docs/rust-benchmarks.svg)](https://theabsoluteinterface.github.io/freehand-hyperneuralese/#benchmarks)
+
+## Rust benchmarks
+
+Same model, source and task in each pair on Freehand 0.1.6. Counts include all turns and cached input once. **Bold numbers** show the one-call `hyperhand rust` workflow against ordinary `hyperhand -p`.
+
+| Model · workload | Ordinary | **Rust patch** | **Fewer tokens** | Model calls | Final checks per workflow |
+|:---|---:|---:|---:|---:|---:|
+| [DeepSeek Flash](bench/rust/deepseek/README.md) · 4 repairs | 24,144 | **2,635** | **89.1%** | 14 → **4** | 40/40 |
+| [gpt-6.3-astra](bench/rust/README.md) · 2 repairs | 4,206 | **1,351** | **67.9%** | 4 → **2** | 22/22 |
+
+**DeepSeek Flash:** Two patches applied live. Two needed a parser fix and offline replay of the original replies, without new model calls. Excluding cached input, usage fell **72.8%** (9,680 → 2,635). **gpt-6.3-astra:** Both patches applied live. Extra Rust toolchain diagnostics increased the ordinary sessions’ totals. One pair per task, not a prediction for general chat.
+
+[Compare all six tasks and switch metrics](https://theabsoluteinterface.github.io/freehand-hyperneuralese/#benchmarks) · [DeepSeek counters](bench/rust/deepseek/sessions.jsonl) · [GPT counters](bench/rust/sessions.jsonl)
 
 ## Full-session AI costs
 
 | Cost per verified task | Before | After | Estimated savings | Measured total tokens |
 |---|---:|---:|---:|---:|
+| Rust · DeepSeek Flash · 4 pairs | $0.004917 | **$0.001261** | **74.4%** | 24,144 → 2,635 (−89.1%) |
+| Rust · gpt-6.3-astra · 2 pairs | $0.003043 | **$0.000905** | **70.2%** | 4,206 → 1,351 (−67.9%) |
 | Grouped tables · 4 pairs | $0.006542 | $0.000910 | **86.1%** | 17,765 → 3,000 (−83.1%) |
 | Python repairs · 3 pairs | $0.009251 | $0.007118 | **23.1%** | 26,163 → 22,087 (−15.6%) |
 
-**Illustrative USD per million tokens: $1 uncached input, $0.10 cached input, $5 output.** These are not quoted model prices, an invoice or a prediction of subscription usage. [Enter your rates](https://theabsoluteinterface.github.io/freehand-hyperneuralese/#cost) · [All 14 anonymous counter records](bench/v2/sessions.jsonl) · [Reproduce or reprice](bench/v2/SESSIONS.md).
+**Illustrative USD per million tokens: $1 uncached input, $0.10 cached input, $5 output.** These are not quoted model prices, an invoice or a prediction of subscription usage. [Enter your rates](https://theabsoluteinterface.github.io/freehand-hyperneuralese/#cost) · [14 table and Python records](bench/v2/sessions.jsonl) · [Reproduce or reprice](bench/v2/SESSIONS.md).
 
 - **Tables:** `hyperhand -p` vs. the new `hyperhand table` at high effort. One planning call instead of three calls, followed by local calculation, independent arithmetic checks and a local receipt. Two sales and two returns pairs.
 - **Repairs:** `--effort high` vs. `--effort low`, one pair each for planning, billing and streaming. Both used the same local failure brief. This tests an existing setting, not a change in default reasoning. Only try low effort when you can check the result; harder tasks may need more reasoning or retries.
 
-We counted the full Freehand usage from prompt to final response, including cached context and output across all turns. Costs divide all attempts by verified successes; token counts are totals per arm. Small live sample on `gpt-6.3-astra` with Freehand 0.1.5. Results vary and don't stack with older trials.
+We counted the full Freehand usage from prompt to final response, including cached context and output across all turns. Costs divide all attempts by verified successes; token counts are totals per arm. The table and Python trials used `gpt-6.3-astra` with Freehand 0.1.5. Rust estimates count the two offline recoveries above. Results vary and don't stack with older trials.
 
 ## Install
 
@@ -92,6 +109,8 @@ hyperhand dots --night
 Press **1–5** to compare grips, **Space** to pause, **+ / −** to change speed, **R** to reverse or **Q** to exit. Previewing does not change your preset. The welcome screen uses **Night 01** and stops spinning when a conversation starts. For best results use a UTF-8 font with Braille glyphs and a window at least 80 × 26 cells.
 
 ## Commands
+
+**Single-file Rust fixes:** `hyperhand rust src/lib.rs "Describe the expected behavior" --low` previews a patch; `--apply` writes instead. Sends the selected source, never runs the generated code. [Safety and paired Rust results](bench/rust/README.md) · [Find a file or function](MAP.md)
 
 Chat normally. The [compact instruction](resources/AGENTS.md) loads automatically in Hyper mode only. It asks for focused reads, local computation and short reports without skipping warnings or verification.
 

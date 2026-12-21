@@ -41,7 +41,7 @@ PY
 }
 before=$(profile_digest)
 python3 install.py --upgrade
-test "$(hyperhand --version)" = 'freehand 0.1.5'
+test "$(hyperhand --version)" = 'freehand 0.1.6'
 test "$(profile_digest)" = "$before"
 test "$(cat "$root/selected-icon")" = 2
 release=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["active"])' "$root/.release-state.json")
@@ -98,7 +98,7 @@ test ! -e "$root/venv"
 test "$(find "$root/releases" -mindepth 1 -maxdepth 1 -type d | wc -l)" = 2
 test "$(find "$root/recovery" -mindepth 1 -maxdepth 1 -type d | wc -l)" = 1
 python3 "$tmp/revision/install.py" --rollback --acknowledge-data-risk
-test "$(hyperhand --version)" = 'freehand 0.1.5'
+test "$(hyperhand --version)" = 'freehand 0.1.6'
 # No original shell file or synthetic credential was overwritten.
 test "$(cat "$HOME/.credential-sentinel")" = 'synthetic credential sentinel; never a real credential'
 python3 "$tmp/revision/install.py" --uninstall

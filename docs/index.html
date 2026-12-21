@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Hyper Neuralese — Full-session cost benchmarks for Freehand</title>
+    <title>Hyper Neuralese — Rust token benchmarks &amp; session costs for Freehand</title>
     <meta
       name="description"
-      content="Compare estimated full-session AI costs from 14 verified Freehand sessions. Enter your rates and try one-call grouped tables with Hyperhand."
+      content="See how Hyperhand cut Rust session tokens by 89.1% on DeepSeek Flash and 67.9% on gpt-6.3-astra in separate trials. Compare tasks and price the measured usage."
     />
     <meta name="theme-color" content="#090a12" />
     <meta
@@ -25,9 +25,9 @@
         }
       </style></noscript
     >
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=rust1" />
     <script defer src="geometry.js"></script>
-    <script defer src="app.js"></script>
+    <script defer src="app.js?v=rust1"></script>
   </head>
   <body id="overview">
     <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -56,7 +56,7 @@
           ><img src="mark.svg" alt="" width="37" height="34" />Hyper Neuralese</a
         >
         <nav id="menu" aria-label="Main">
-          <a class="current" href="#overview">Overview</a><a href="#cost">Session costs</a><a href="#records">Benchmarks</a
+          <a class="current" href="#overview">Overview</a><a href="#benchmarks">Benchmarks</a><a href="#cost">Session costs</a
           ><a href="#install">Install</a><a href="#faq">FAQ</a>
         </nav>
         <div class="actions">
@@ -73,7 +73,7 @@
         <div class="intro">
           <div class="eyebrow"><i></i>Freehand CLI extension</div>
           <h1>Hyper<br /><span>Neuralese</span></h1>
-          <p>Run checks locally with Hyperhand for Freehand. In 14 live sessions, estimated cost per verified task fell <strong>86.1% for grouped tables</strong> and <strong>23.1% for Python repairs</strong> at example rates.</p>
+          <p>Hyperhand turns single-file Rust repairs into one model call. In separate trials, it used <strong>89.1% fewer tokens on DeepSeek Flash</strong> and <strong>67.9% fewer on gpt-6.3-astra</strong>. <a href="#benchmarks">See the trials ↓</a></p>
           <a class="cost-link" href="#cost">Compare full-session costs at your rates ↓</a>
           <div class="ctas">
             <a class="button primary" href="#install"
@@ -108,14 +108,92 @@
         </div>
       </section>
       <section class="wrap results" id="benchmarks">
+        <section class="rust-board" aria-labelledby="rust-title">
+          <div class="eyebrow"><i></i>Freehand 0.1.6 · 6 paired trials</div>
+          <h2 id="rust-title">Rust repairs in one call</h2>
+          <p>Same model, same starting file, two workflows. We compared ordinary Hyperhand (<code>-p</code>) with <code>hyperhand rust</code> across the entire session. Each model ran different tasks, so compare within each table.</p>
+          <div class="metric-switch" role="group" aria-label="Compare session metrics" hidden>
+            <button aria-pressed="true">All tokens</button><button aria-pressed="false">Excluding cache</button><button aria-pressed="false">Output tokens</button><button aria-pressed="false">Model calls</button><button aria-pressed="false">Tool calls</button>
+          </div>
+          <p id="metric-note" aria-live="polite">Input plus output across all turns. Cached input counts once. Longer bars mean a larger reduction.</p>
+          <article class="score">
+            <div class="score-heading"><h3>DeepSeek Flash</h3><span>Thinking off · 4 pairs</span><b>40/40 checks per workflow</b></div>
+            <table aria-label="DeepSeek Flash · All tokens">
+              <thead><tr><th scope="col">Rust task</th><th scope="col">Ordinary</th><th scope="col">Rust patch</th><th scope="col">Reduction</th></tr></thead>
+              <tbody>
+              <tr data-base="4135,1703,435,3,2" data-patch="711,711,169,1,0">
+                <th scope="row">Stock allocation</th><td>4,135</td><td>711</td>
+                <td><span>82.8%</span><div aria-hidden="true"><i style="width:82.8%"></i></div></td>
+              </tr>
+              <tr data-base="7935,3071,865,4,3" data-patch="540,540,20,1,0">
+                <th scope="row">Recent keys</th><td>7,935</td><td>540</td>
+                <td><span>93.2%</span><div aria-hidden="true"><i style="width:93.2%"></i></div></td>
+              </tr>
+              <tr data-base="8555,3307,607,4,3" data-patch="857,857,352,1,0">
+                <th scope="row">Path cleanup</th><td>8,555</td><td>857</td>
+                <td><span>90.0%</span><div aria-hidden="true"><i style="width:90.0%"></i></div></td>
+              </tr>
+              <tr data-base="3519,1599,228,3,2" data-patch="527,527,61,1,0">
+                <th scope="row">Byte runs</th><td>3,519</td><td>527</td>
+                <td><span>85.0%</span><div aria-hidden="true"><i style="width:85.0%"></i></div></td>
+              </tr>
+              </tbody>
+              <tfoot>
+              <tr class="sum" data-base="24144,9680,2135,14,10" data-patch="2635,2635,602,4,0">
+                <th scope="row">Total</th><td>24,144</td><td>2,635</td>
+                <td><span>89.1%</span><div aria-hidden="true"><i style="width:89.1%"></i></div></td>
+              </tr>
+              </tfoot>
+            </table>
+            <p>Two patches applied live. Path cleanup and byte runs needed a parser fix and offline replay of the original replies. No new model calls. <a href="https://github.com/TheAbsoluteInterface/freehand-hyperneuralese/tree/main/bench/rust/deepseek/">Protocol &amp; data ↗</a></p>
+          </article>
+          <article class="score">
+            <div class="score-heading"><h3>gpt-6.3-astra</h3><span>Low effort · 2 pairs</span><b>22/22 checks per workflow</b></div>
+            <table aria-label="gpt-6.3-astra · All tokens">
+              <thead><tr><th scope="col">Rust task</th><th scope="col">Ordinary</th><th scope="col">Rust patch</th><th scope="col">Reduction</th></tr></thead>
+              <tbody>
+              <tr data-base="2052,2052,217,2,1" data-patch="670,670,58,1,0">
+                <th scope="row">Interval merging</th><td>2,052</td><td>670</td>
+                <td><span>67.3%</span><div aria-hidden="true"><i style="width:67.3%"></i></div></td>
+              </tr>
+              <tr data-base="2154,2154,253,2,1" data-patch="681,681,57,1,0">
+                <th scope="row">Escaped records</th><td>2,154</td><td>681</td>
+                <td><span>68.4%</span><div aria-hidden="true"><i style="width:68.4%"></i></div></td>
+              </tr>
+              </tbody>
+              <tfoot>
+              <tr class="sum" data-base="4206,4206,470,4,2" data-patch="1351,1351,115,2,0">
+                <th scope="row">Total</th><td>4,206</td><td>1,351</td>
+                <td><span>67.9%</span><div aria-hidden="true"><i style="width:67.9%"></i></div></td>
+              </tr>
+              </tfoot>
+            </table>
+            <p>Both patches applied live. The ordinary sessions included extra Rust toolchain diagnostics, which increased their token counts. <a href="https://github.com/TheAbsoluteInterface/freehand-hyperneuralese/tree/main/bench/rust/">Protocol &amp; data ↗</a></p>
+          </article>
+          <a class="textlink" href="https://github.com/TheAbsoluteInterface/freehand-hyperneuralese/blob/main/bench/rust/README.md">Try a Rust patch and verify it locally ↗</a>
+        </section>
         <div id="cost" class="cost-panel">
-          <div class="eyebrow"><i></i>14 live sessions · 14 verified</div>
+          <div class="eyebrow"><i></i>26 sessions · 13 paired tasks</div>
           <div class="section-title">
             <h2>Full-session AI costs</h2>
-            <a href="https://github.com/TheAbsoluteInterface/freehand-hyperneuralese/blob/main/bench/v2/sessions.jsonl">Session counters <svg class="small"><use href="#arrow" /></svg></a>
+            <a href="https://github.com/TheAbsoluteInterface/freehand-hyperneuralese/blob/main/bench/v2/sessions.jsonl">Table &amp; Python counters <svg class="small"><use href="#arrow" /></svg></a>
           </div>
-          <p>From the first prompt to the final answer, including every model turn. These estimates price measured tokens per verified task, not just the opening prompt.</p>
+          <p>Enter your rates to estimate cost per verified task, including every turn. Each comparison uses the same rates for both workflows. Two Rust results required offline replay.</p>
           <div class="cost-grid" aria-live="polite" aria-atomic="true">
+            <article data-before="7545,14464,2135" data-after="2033,0,602" data-passed="4">
+              <h3>Rust · DeepSeek Flash</h3>
+              <strong>74.4% lower</strong>
+              <div class="cost-amount"><span>$0.004917</span> → <b>$0.001261</b></div>
+              <p>Two patches applied live. Path cleanup and byte runs needed a parser fix and offline replay of the original replies. No new model calls.</p>
+              <small>4 pairs · 24,144 → 2,635 tokens · 89.1% fewer</small>
+            </article>
+            <article data-before="3736,0,470" data-after="1236,0,115" data-passed="2">
+              <h3>Rust · gpt-6.3-astra</h3>
+              <strong>70.2% lower</strong>
+              <div class="cost-amount"><span>$0.003043</span> → <b>$0.000905</b></div>
+              <p>Both patches applied live. The ordinary sessions included extra Rust toolchain diagnostics, which increased their token counts.</p>
+              <small>2 pairs · 4,206 → 1,351 tokens · 67.9% fewer</small>
+            </article>
             <article data-before="15664,0,2101" data-after="2840,0,160" data-passed="4">
               <h3>Grouped tables</h3>
               <strong>86.1% lower</strong>
@@ -138,7 +216,7 @@
             <label>Output<input type="number" min="0" max="100000" step="any" value="5" required /></label>
             <button type="button">Reset</button>
           </div>
-          <p class="note">Example rates: $1 input, $0.10 cached input, $5 output per million tokens. Not provider prices, an invoice or subscription savings. Small sample on gpt-6.3-astra using Freehand 0.1.5; results vary by task and cache. <a href="https://github.com/TheAbsoluteInterface/freehand-hyperneuralese#full-session-ai-costs">Method and commands ↗</a></p>
+          <p class="note">Example rates: $1 input, $0.10 cached input, $5 output per million tokens. Not provider prices, an invoice or subscription savings. Rust: Freehand 0.1.6. Tables and Python: gpt-6.3-astra on Freehand 0.1.5. Small samples; actual costs vary. <a href="#benchmarks">Rust counters ↑</a> <a href="https://github.com/TheAbsoluteInterface/freehand-hyperneuralese#full-session-ai-costs">Method and commands ↗</a></p>
         </div>
         <div class="section-title">
           <h2>Local benchmark records</h2>

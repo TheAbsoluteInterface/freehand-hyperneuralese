@@ -1,0 +1,1 @@
+Maintain an LRU list of unique string keys with fixed capacity (0 allowed). touch inserts or moves a key to most-recent. keys returns most-recent first. Capacity 0 means touch does nothing and keys is empty. Touching an existing key does not add duplicates. Remaining length never exceeds capacity.

@@ -1,0 +1,7 @@
+# [tests/test_debug.py](../../tests/test_debug.py)
+
+Debug feature tests covering calculation examples, weighting, and passed-only filtering.
+
+[`Debug`](../../tests/test_debug.py#L15) · [`Calc`](../../tests/test_debug.py#L22) · [`Example`](../../tests/test_debug.py#L35) · [`test_a`](../../tests/test_debug.py#L36) · [`test_b`](../../tests/test_debug.py#L38) · [`test_preview_only`](../../tests/test_debug.py#L42) · [`test_failure_slice`](../../tests/test_debug.py#L47) · [`test_unexpected_outcomes`](../../tests/test_debug.py#L61) · [`test_freshness_and_limits`](../../tests/test_debug.py#L73) · [`test_prompt`](../../tests/test_debug.py#L82) · [`test_compact`](../../tests/test_debug.py#L97) · [`test_no_silent_omissions`](../../tests/test_debug.py#L107) · [`test_benchmark_projects`](../../tests/test_debug.py#L116) · [`test_assertion_instead_of_bare_diff_marker`](../../tests/test_debug.py#L138) · [`test_explicit_execution`](../../tests/test_debug.py#L142) · [`test_compact_marks_untaken_guard_but_keeps_failure`](../../tests/test_debug.py#L150) · [`passed_only`](../../tests/test_debug.py#L163) · [`test_exception_in_guard_is_not_folded`](../../tests/test_debug.py#L176) · [`passed_only`](../../tests/test_debug.py#L184) · [`test_unicode_failure_keeps_byte_position_codec_and_reason`](../../tests/test_debug.py#L189) · [`Weighting`](../../tests/test_debug.py#L195) · [`test_sensitivity`](../../tests/test_debug.py#L196)
+
+[File map](../../MAP.md)

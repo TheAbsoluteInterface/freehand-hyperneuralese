@@ -107,7 +107,31 @@ def check_version():
     return freehand.__version__
 
 
-def configure(spin=False):
+def select_prompt(session, *, table=False):
+    """Only new sessions with the reviewed upstream template. Never rewrite saved prompts."""
+    from hashlib import sha256
+    stock = 'aea7a9a804c2c1fa32fc42b90b36dd4cc49cc320afddf1f8ea624766e010802c'
+    if sha256(session.PROMPT.read_bytes()).hexdigest() == stock:
+        session.PROMPT = ROOT / ('table.md' if table else 'coding.md')
+
+
+def handle_invalid_prompt():
+    """A provider rejection inside a successful stream isn't a transport error."""
+    from freehand.runtime import agent
+    if 'invalid_prompt' in agent.NON_RETRYABLE_CODES:
+        return
+    agent.NON_RETRYABLE_CODES.add('invalid_prompt')
+    original = agent.Agent.failure_text
+
+    def failure_text(self, exc):
+        if exc.code == 'invalid_prompt':
+            return 'Provider rejected the prompt (invalid_prompt): ' + agent.error_detail(exc.body)
+        return original(self, exc)
+
+    agent.Agent.failure_text = failure_text
+
+
+def configure(spin=False, *, table=False):
     standard_home = Path(os.getenv('FREEHAND_HOME') or Path.home() / '.freehand').expanduser().resolve()
     if standard_home == PROFILE.resolve():
         raise SystemExit('Launch outside the existing Hyper Neuralese session.')
@@ -123,8 +147,10 @@ def configure(spin=False):
             super().__init__(root if root is not None else standard_home)
 
     auth.Store = SharedSignIn
-    from freehand import cli, ui
+    from freehand import cli, session, ui
+    select_prompt(session, table=table)
     from freehand.runtime.agent import Agent
+    handle_invalid_prompt()
     native_note = Agent.append_note
 
     def append_note(agent, text):
@@ -168,7 +194,7 @@ def configure(spin=False):
         if task.strip().split(' ', 1)[0] == '/hnfix':
             print('Use /hnfix interactively, or hn brief from Konsole for local review.', file=sys.stderr)
             return 2
-        return native_print(optimize(task), *args, **kwargs)
+        return native_print(task if table else optimize(task), *args, **kwargs)
 
     def run_interactive(*args, **kwargs):
         if sys.stderr.isatty():
@@ -194,9 +220,12 @@ if __name__ == '__main__':
     elif args == ['-p', '/hn']:
         check_version()
         print(HELP)
+    elif args[:1] == ['rust']:
+        from rust_patch import main
+        sys.exit(main(configure(table=True), args[1:]))
     elif args[:1] == ['table']:
         from table_plan import main
-        sys.exit(main(configure(), args[1:]))
+        sys.exit(main(configure(table=True), args[1:]))
     elif args[:1] in (['--hn-help'], ['help']):
         print(HELP)
     else:

@@ -1,0 +1,1 @@
+clean_path(path: &str) -> String: normalize an absolute path, collapsing '//' and resolving '.' and '..'. Leading separator always preserved; '..' at root is dropped. Trailing slash omitted except for root "/". Relative paths are treated as absolute. Empty input returns "/". Never climbs above root.

@@ -167,7 +167,8 @@ def software_files():
     files = {p.name: p for p in (SOURCE / 'adapter').glob('*.py')}
     files.update({str(p.relative_to(SOURCE)): p for p in (SOURCE / 'hn').glob('*.py')})
     files['LICENSE'] = SOURCE / 'LICENSE'
-    files['help.txt'] = SOURCE / 'adapter/help.txt'
+    for name in ('help.txt', 'coding.md', 'table.md'):
+        files[name] = SOURCE / 'adapter' / name
     return files
 
 
@@ -191,7 +192,7 @@ def verify_files(path, manifest):
             or (path / 'manifest.json').is_symlink() or (path / 'hn').is_symlink()):
         raise SystemExit('Invalid release manifest. Nothing overwritten.')
     for name, digest in manifest['files'].items():
-        if not re.fullmatch(r'(?:hn/)?[a-zA-Z0-9_]+\.py|LICENSE|help\.txt', name):
+        if not re.fullmatch(r'(?:hn/)?[a-zA-Z0-9_]+\.py|LICENSE|help\.txt|coding\.md|table\.md', name):
             raise SystemExit('Invalid managed file name.')
         target = path / name
         if (target.is_symlink() or not target.is_file()
@@ -215,8 +216,9 @@ def smoke(path):
         fake_root.mkdir()
         for module in path.glob('*.py'):
             shutil.copyfile(module, fake_root / module.name)
-        if (path / 'help.txt').is_file():
-            shutil.copyfile(path / 'help.txt', fake_root / 'help.txt')
+        for name in ('help.txt', 'coding.md', 'table.md'):
+            if (path / name).is_file():
+                shutil.copyfile(path / name, fake_root / name)
         (fake_root / 'selected-icon').write_text('night:1\n')
         env = {k: v for k, v in os.environ.items()
                if k in ('PATH', 'LANG', 'LC_ALL', 'TERM', 'COLORTERM', 'NO_COLOR')}
