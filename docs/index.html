@@ -6,7 +6,7 @@
     <title>Hyperhand — Focused Rust repairs and streaming tables for Freehand</title>
     <meta
       name="description"
-      content="Explore 21 paired Rust repair attempts on DeepSeek Flash: 66.9% fewer tokens and 18 vs 13 passes. Replay the counts, price sessions and launch with hyperhand."
+      content="Explore 21 paired Rust repair attempts on DeepSeek Flash: 66.9% fewer tokens and 18 vs 13 passes. Compare reductions, price sessions and launch with hyperhand."
     />
     <meta property="og:title" content="Hyperhand · 66.9% fewer tokens in 21 Rust pairs" />
     <meta property="og:description" content="Focused vs full-file repairs on DeepSeek Flash. Explore every task, including failures, and see the million-row CSV test." />
@@ -14,23 +14,20 @@
     <meta name="theme-color" content="#090a12" />
     <meta
       property="og:image"
-      content="https://theabsoluteinterface.github.io/freehand-hyperneuralese/preview.png?v=scale2"
+      content="https://theabsoluteinterface.github.io/freehand-hyperneuralese/preview.png?v=night2"
     />
     <link rel="icon" href="mark.svg" />
     <link rel="preload" as="font" href="fonts/space-grotesk.woff2" type="font/woff2" crossorigin />
     <noscript
       ><style>
-        .art .controls,
         .steps .copy,
-        .actions #toggle,
-        canvas {
+        .actions #toggle {
           display: none;
         }
       </style></noscript
     >
-    <link rel="stylesheet" href="style.css?v=scale2" />
-    <script defer src="geometry.js"></script>
-    <script defer src="app.js?v=scale2"></script>
+    <link rel="stylesheet" href="style.css?v=night2" />
+    <script defer src="app.js?v=night2"></script>
   </head>
   <body id="overview">
     <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -47,7 +44,6 @@
       <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" /></symbol>
       <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7" /></symbol>
       <symbol id="cli" viewBox="0 0 24 24"><path d="m3 6 6 6-6 6m9 0h9" /></symbol>
-      <symbol id="chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></symbol>
       <symbol id="copy" viewBox="0 0 24 24">
         <rect x="8" y="8" width="13" height="13" rx="2" />
         <path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1" />
@@ -59,7 +55,7 @@
           ><img src="mark.svg" alt="" width="37" height="34" />Hyperhand</a
         >
         <nav id="menu" aria-label="Main">
-          <a class="current" href="#replay">Replay</a><a href="#benchmarks">Benchmarks</a><a href="#cost">Session costs</a
+          <a class="current" href="#benchmarks">Benchmarks</a><a href="#cost">Session costs</a
           ><a href="#install">Install</a><a href="#review">Demo</a>
         </nav>
         <div class="actions">
@@ -79,124 +75,93 @@
           <p>Across 21 paired Rust attempts on <strong>DeepSeek Flash</strong>, focused repairs used 38,297 tokens instead of 115,749. <strong>18 passed</strong> independent tests, up from 13 with full files.</p>
           <div class="ctas">
             <a class="button primary" href="#install"><svg><use href="#cli" /></svg>Get Hyperhand</a>
-            <a class="button" href="#replay">Replay the run <svg class="small"><use href="#down" /></svg></a>
+            <a class="button" href="#benchmarks">See benchmarks <svg class="small"><use href="#down" /></svg></a>
           </div>
           <div class="platform"><a href="https://github.com/TheAbsoluteInterface/freehand-hyperneuralese"><svg><use href="#gh" /></svg> GitHub</a> <b>/</b> Linux <b>/</b> MIT <b>/</b> <a href="#cost">Price a session ↗</a></div>
         </div>
         <div class="art">
-          <div class="scope" aria-hidden="true"></div>
-          <div class="scene">
-            <canvas
-              id="orbit"
-              width="1120"
-              height="1000"
-              role="img"
-              aria-label="A luminous dot-art hand cradles a spinning Earth and a golden satellite"
-            ></canvas
-            ><noscript><img src="night.gif" alt="Night 01 animation" /></noscript>
-          </div>
-          <div class="controls" aria-label="Animation controls" role="group">
-            <button id="prev" aria-label="Previous hand">
-              <svg><use href="#chev" /></svg></button
-            ><span id="pose" aria-live="polite"><em>01</em> / 05 &nbsp; Beldam</span
-            ><button id="next" aria-label="Next hand">
-              <svg><use href="#chev" /></svg></button
-            ><button id="play" aria-label="Pause animation">
-              <svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" /></svg>
-            </button>
-          </div>
+          <div class="night" role="img" aria-label="Hyperhand’s CLI startup animation: a dot-art hand holding a spinning turquoise Earth with a violet orbit and gold satellite"></div>
         </div>
-      </section>
-      <section class="wrap playback" id="replay" aria-labelledby="run-title">
-        <div class="run-head">
-          <h2 id="run-title">Token replay</h2>
-          <label hidden>Run <select id="run-picker" aria-label="Choose a recorded benchmark"></select></label>
-        </div>
-        <div class="run-grid">
-          <div class="tracks">
-            <div><span id="before-label">Full file</span> <b id="run-before">115,749</b></div>
-            <div class="track"><i></i></div>
-            <div><span id="after-label">Focused</span> <b id="run-after">38,297</b></div>
-            <div class="track fast"><i></i></div>
-          </div>
-          <div class="readout">
-            <div><b id="saved">77,452</b> tokens saved</div>
-            <button id="replay-button" hidden>▶ Replay savings</button>
-          </div>
-        </div>
-        <p id="run-note" aria-live="polite">DeepSeek Flash · 21 pairs · Failures included. Includes cached input. Playback uses recorded counts, not live requests.</p>
       </section>
       <section class="wrap results" id="benchmarks">
         <section class="rust-board" aria-labelledby="rust-title">
           <div class="eyebrow"><i></i>01 / Benchmarks · Freehand 0.1.6</div>
-          <h2 id="rust-title">More passing repairs.</h2>
-          <p>The same model got the same task and starting file. Both versions made one call. Hyperhand now sends the named functions with supporting context when possible. Pass counts show focused results first, then full file.</p>
+          <h2 id="rust-title">Rust benchmarks</h2>
+          <p>One call per attempt, same model and starting file. Focused repairs send named functions and supporting context when possible.</p>
           <div class="metric-switch" role="group" aria-label="Compare session metrics" hidden>
             <button aria-pressed="true">All tokens</button><button aria-pressed="false">Excluding cache</button><button aria-pressed="false">Output tokens</button><button aria-pressed="false">Model calls</button><button aria-pressed="false">Tool calls</button>
           </div>
-          <p id="metric-note" aria-live="polite">Input plus output across all turns. Cached input counts once. Lower counts are highlighted: blue for Hyperhand, gray for the comparison.</p>
-          <p class="table-key">Italic dollar amounts estimate the cost of all attempts in each row, even when you switch metrics. Example rates per million: $1 input, $0.10 cached, $5 output. <a href="#cost">Change rates ↓</a></p>
+          <p id="metric-note" aria-live="polite">Input + output across all turns, including cached input once. Reduction compares focused repairs with the full file.</p>
           <article class="score scale-score">
             <div class="score-heading"><h3>DeepSeek Flash · Focus</h3><span>7 tasks × 3 runs</span><b>13/21 → 18/21 passed</b></div>
             <div class="score-scroll" tabindex="0" role="region" aria-label="Scroll benchmark columns">
             <table aria-label="DeepSeek Flash · Focus · All tokens">
-              <thead><tr><th scope="col">Benchmark</th><th scope="col">Focused</th><th scope="col">Full file</th><th scope="col">Reduction</th><th scope="col">Passed</th></tr></thead>
+              <thead><tr><th scope="col">Benchmark</th><th scope="col" class="reduction">Reduction</th><th scope="col">Focused</th><th scope="col">Full file</th><th scope="col">Passed</th></tr></thead>
               <tbody>
               <tr data-base="12364,12364,1329,3,0" data-patch="5753,5753,695,3,0" data-task="Billing">
                 <th scope="row">Billing<small>Tiered pricing &amp; invoices</small></th>
-                <td class="winner"><span>5,753</span><small>$0.008533</small></td>
+                <td class="reduction">53.5%</td>
+                <td class="focused"><span>5,753</span><small>$0.008533</small></td>
                 <td><span>12,364</span><small>$0.017680</small></td>
-                <td>53.5%</td><td>3/3<small>vs 3/3</small></td>
+                <td>3/3<small>vs 3/3</small></td>
               </tr>
               <tr data-base="12054,12054,488,3,0" data-patch="4687,4687,490,3,0" data-task="Rail travel">
                 <th scope="row">Rail travel<small>Timetables &amp; discounts</small></th>
-                <td class="winner"><span>4,687</span><small>$0.006647</small></td>
+                <td class="reduction">61.1%</td>
+                <td class="focused"><span>4,687</span><small>$0.006647</small></td>
                 <td><span>12,054</span><small>$0.014006</small></td>
-                <td>61.1%</td><td>3/3<small>vs 3/3</small></td>
+                <td>3/3<small>vs 3/3</small></td>
               </tr>
               <tr data-base="16984,16984,729,3,0" data-patch="4907,4907,461,3,0" data-task="Warehouse">
                 <th scope="row">Warehouse<small>Inventory &amp; expiry</small></th>
-                <td class="winner"><span>4,907</span><small>$0.006751</small></td>
+                <td class="reduction">71.1%</td>
+                <td class="focused"><span>4,907</span><small>$0.006751</small></td>
                 <td><span>16,984</span><small>$0.019900</small></td>
-                <td>71.1%</td><td>3/3<small>vs 2/3</small></td>
+                <td>3/3<small>vs 2/3</small></td>
               </tr>
               <tr data-base="13666,13666,417,3,0" data-patch="4915,4915,376,3,0" data-task="Bookstore">
                 <th scope="row">Bookstore<small>Shipping &amp; pagination</small></th>
-                <td class="winner"><span>4,915</span><small>$0.006419</small></td>
+                <td class="reduction">64.0%</td>
+                <td class="focused"><span>4,915</span><small>$0.006419</small></td>
                 <td><span>13,666</span><small>$0.015334</small></td>
-                <td>64.0%</td><td>3/3<small>vs 3/3</small></td>
+                <td>3/3<small>vs 3/3</small></td>
               </tr>
               <tr data-base="24615,24615,896,3,0" data-patch="7381,7381,1699,3,0" data-task="Calendar">
                 <th scope="row">Calendar<small>ISO dates · intl</small></th>
-                <td class="winner"><span>7,381</span><small>$0.014177</small></td>
+                <td class="reduction">70.0%</td>
+                <td class="focused"><span>7,381</span><small>$0.014177</small></td>
                 <td><span>24,615</span><small>$0.028199</small></td>
-                <td>70.0%</td><td>2/3<small>vs 0/3</small></td>
+                <td>2/3<small>vs 0/3</small></td>
               </tr>
               <tr data-base="16460,16460,544,3,0" data-patch="2716,2716,319,3,0" data-task="Easing">
                 <th scope="row">Easing<small>Animation curves · emath</small></th>
-                <td class="winner"><span>2,716</span><small>$0.003992</small></td>
+                <td class="reduction">83.5%</td>
+                <td class="focused"><span>2,716</span><small>$0.003992</small></td>
                 <td><span>16,460</span><small>$0.018636</small></td>
-                <td>83.5%</td><td>3/3<small>vs 2/3</small></td>
+                <td>3/3<small>vs 2/3</small></td>
               </tr>
               <tr data-base="19606,19606,642,3,0" data-patch="7938,7938,675,3,0" data-task="Unicode">
                 <th scope="row">Unicode<small>Letter case · inflections</small></th>
-                <td class="winner"><span>7,938</span><small>$0.010638</small></td>
+                <td class="reduction">59.5%</td>
+                <td class="focused"><span>7,938</span><small>$0.010638</small></td>
                 <td><span>19,606</span><small>$0.022174</small></td>
-                <td>59.5%</td><td>1/3<small>vs 0/3</small></td>
+                <td>1/3<small>vs 0/3</small></td>
               </tr>
               </tbody>
               <tfoot>
               <tr class="sum" data-base="115749,115749,5045,21,0" data-patch="38297,38297,4715,21,0" data-task="Total">
                 <th scope="row">Total<small>7 tasks · 21 pairs</small></th>
-                <td class="winner"><span>38,297</span><small>$0.057157</small></td>
+                <td class="reduction">66.9%</td>
+                <td class="focused"><span>38,297</span><small>$0.057157</small></td>
                 <td><span>115,749</span><small>$0.135929</small></td>
-                <td>66.9%</td><td>18/21<small>vs 13/21</small></td>
+                <td>18/21<small>vs 13/21</small></td>
               </tr>
               </tfoot>
             </table>
             </div>
             <p>Three attempts per task, failures included. The focused workflow missed one ISO week-year and two Unicode title-case repairs. These were development tasks, not a blind test. <a href="https://github.com/TheAbsoluteInterface/freehand-hyperneuralese/tree/main/bench/scale">Method &amp; counters ↗</a></p>
           </article>
+          <p class="table-key">Passes show focused vs full file. Italic dollar amounts estimate the cost of all attempts in each row, even when you switch metrics. Example rates per million: $1 input, $0.10 cached, $5 output. <a href="#cost">Change rates ↓</a></p>
           <div class="stream-panel">
             <div><div class="eyebrow">Streaming CSV / Local replay</div><h3>One million rows.</h3>
             <p>Hyperhand sent column names and the task, then calculated locally. The streaming planner used <strong>499 tokens</strong> vs 501 before. All 7,907 groups matched the Rust reference.</p></div>
@@ -208,39 +173,39 @@
             <div class="score-heading"><h3>DeepSeek Flash</h3><span>Thinking off · 4 pairs</span><b>40/40 checks per workflow</b></div>
             <div class="score-scroll" tabindex="0" role="region" aria-label="Scroll benchmark columns">
             <table aria-label="DeepSeek Flash · All tokens">
-              <thead><tr><th scope="col">Benchmark</th><th scope="col">Rust patch</th><th scope="col">Ordinary</th><th scope="col">Reduction</th></tr></thead>
+              <thead><tr><th scope="col">Benchmark</th><th scope="col" class="reduction">Reduction</th><th scope="col">Rust patch</th><th scope="col">Ordinary</th></tr></thead>
               <tbody>
               <tr data-base="4135,1703,435,3,2" data-patch="711,711,169,1,0" data-task="Stock allocation">
                 <th scope="row">Stock allocation<small>Inventory management</small></th>
-                <td class="winner"><span>711</span><small>$0.001387</small></td>
+                <td class="reduction">82.8%</td>
+                <td class="focused"><span>711</span><small>$0.001387</small></td>
                 <td><span>4,135</span><small>$0.003686</small></td>
-                <td>82.8%</td>
               </tr>
               <tr data-base="7935,3071,865,4,3" data-patch="540,540,20,1,0" data-task="Recent keys">
                 <th scope="row">Recent keys<small>Key tracking</small></th>
-                <td class="winner"><span>540</span><small>$0.000620</small></td>
+                <td class="reduction">93.2%</td>
+                <td class="focused"><span>540</span><small>$0.000620</small></td>
                 <td><span>7,935</span><small>$0.007017</small></td>
-                <td>93.2%</td>
               </tr>
               <tr data-base="8555,3307,607,4,3" data-patch="857,857,352,1,0" data-task="Path cleanup">
                 <th scope="row">Path cleanup<small>Path normalization</small></th>
-                <td class="winner"><span>857</span><small>$0.002265</small></td>
+                <td class="reduction">90.0%</td>
+                <td class="focused"><span>857</span><small>$0.002265</small></td>
                 <td><span>8,555</span><small>$0.006260</small></td>
-                <td>90.0%</td>
               </tr>
               <tr data-base="3519,1599,228,3,2" data-patch="527,527,61,1,0" data-task="Byte runs">
                 <th scope="row">Byte runs<small>Run-length encoding</small></th>
-                <td class="winner"><span>527</span><small>$0.000771</small></td>
+                <td class="reduction">85.0%</td>
+                <td class="focused"><span>527</span><small>$0.000771</small></td>
                 <td><span>3,519</span><small>$0.002703</small></td>
-                <td>85.0%</td>
               </tr>
               </tbody>
               <tfoot>
               <tr class="sum" data-base="24144,9680,2135,14,10" data-patch="2635,2635,602,4,0" data-task="Total">
                 <th scope="row">Total<small>4 paired tasks</small></th>
-                <td class="winner"><span>2,635</span><small>$0.005043</small></td>
+                <td class="reduction">89.1%</td>
+                <td class="focused"><span>2,635</span><small>$0.005043</small></td>
                 <td><span>24,144</span><small>$0.019666</small></td>
-                <td>89.1%</td>
               </tr>
               </tfoot>
             </table>
@@ -251,27 +216,27 @@
             <div class="score-heading"><h3>gpt-6.3-astra</h3><span>Low effort · 2 pairs</span><b>22/22 checks per workflow</b></div>
             <div class="score-scroll" tabindex="0" role="region" aria-label="Scroll benchmark columns">
             <table aria-label="gpt-6.3-astra · All tokens">
-              <thead><tr><th scope="col">Benchmark</th><th scope="col">Rust patch</th><th scope="col">Ordinary</th><th scope="col">Reduction</th></tr></thead>
+              <thead><tr><th scope="col">Benchmark</th><th scope="col" class="reduction">Reduction</th><th scope="col">Rust patch</th><th scope="col">Ordinary</th></tr></thead>
               <tbody>
               <tr data-base="2052,2052,217,2,1" data-patch="670,670,58,1,0" data-task="Interval merging">
                 <th scope="row">Interval merging<small>Inclusive ranges</small></th>
-                <td class="winner"><span>670</span><small>$0.000902</small></td>
+                <td class="reduction">67.3%</td>
+                <td class="focused"><span>670</span><small>$0.000902</small></td>
                 <td><span>2,052</span><small>$0.002920</small></td>
-                <td>67.3%</td>
               </tr>
               <tr data-base="2154,2154,253,2,1" data-patch="681,681,57,1,0" data-task="Escaped records">
                 <th scope="row">Escaped records<small>Record parsing</small></th>
-                <td class="winner"><span>681</span><small>$0.000909</small></td>
+                <td class="reduction">68.4%</td>
+                <td class="focused"><span>681</span><small>$0.000909</small></td>
                 <td><span>2,154</span><small>$0.003166</small></td>
-                <td>68.4%</td>
               </tr>
               </tbody>
               <tfoot>
               <tr class="sum" data-base="4206,4206,470,4,2" data-patch="1351,1351,115,2,0" data-task="Total">
                 <th scope="row">Total<small>2 paired tasks</small></th>
-                <td class="winner"><span>1,351</span><small>$0.001811</small></td>
+                <td class="reduction">67.9%</td>
+                <td class="focused"><span>1,351</span><small>$0.001811</small></td>
                 <td><span>4,206</span><small>$0.006086</small></td>
-                <td>67.9%</td>
               </tr>
               </tfoot>
             </table>
@@ -539,9 +504,7 @@ python3 install.py</code></pre>
             <summary>Does the spinning globe cost tokens?</summary>
             <p>
               No model call is needed for the animation. The CLI welcome animation runs locally and stops
-              spinning when a conversation starts. This website’s separate animation reimagines the terminal
-              artwork in higher resolution. Preview the actual five grips without a login using
-              <code>hyperhand dots --night</code>. Press 1–5 to switch and Q to quit.
+              spinning when a conversation starts. This page uses the same Night 01 frames as the Hyperhand startup screen.
             </p>
           </details>
           <details>

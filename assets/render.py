@@ -1,4 +1,4 @@
-"""Optional: regenerate the README loop with Pillow, no fonts or profile needed."""
+"""Optional: regenerate the README loop and website animation with Pillow, no fonts or profile needed."""
 from pathlib import Path
 import sys
 from PIL import Image, ImageDraw
@@ -24,6 +24,14 @@ def image(phase):
     return frame
 
 
-frames = [image((i + 12) % 60) for i in range(60)]
-frames[0].save(Path(__file__).with_name('night.gif'), save_all=True,
-               append_images=frames[1:], duration=[30, 30, 40]*20, loop=0, optimize=False)
+if __name__ == '__main__':
+    # The website uses a transparent 10 × 6 atlas for its two-second CSS loop.
+    frames = [image((i + 12) % 60) for i in range(60)]
+    frames[0].save(Path(__file__).with_name('night.gif'), save_all=True,
+                   append_images=frames[1:], duration=[30, 30, 40]*20, loop=0, optimize=False)
+    sheet = Image.new('P', (4000, 2340))
+    sheet.putpalette(frames[0].getpalette())
+    for i, frame in enumerate(frames):
+        sheet.paste(frame, ((i % 10) * 400, (i // 10) * 390))
+    sheet.save(Path(__file__).resolve().parents[1] / 'docs' / 'night.png',
+               transparency=0, optimize=True)

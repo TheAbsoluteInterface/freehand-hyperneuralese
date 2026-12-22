@@ -1,3 +1,3 @@
-Night hand geometry: Freehand Hyper Neuralese, MIT. Globe dot rows sampled from
+Night 01 startup animation: Freehand Hyper Neuralese, MIT. Globe dot rows sampled from
 Natural Earth public-domain 1:110m land data (https://www.naturalearthdata.com/).
 Inter, Space Grotesk and IBM Plex Mono are served locally under the licenses in fonts/.

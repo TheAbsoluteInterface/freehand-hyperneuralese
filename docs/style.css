@@ -214,7 +214,6 @@ main:before {
   z-index: 1;
 }
 .eyebrow,
-.controls,
 .platform,
 .steps section div,
 code {
@@ -320,63 +319,17 @@ p {
   width: 100%;
   align-self: center;
 }
-.scene {
-  aspect-ratio: 560/490;
-  position: relative;
+/* The sheet has ten columns and six rows. Advance ten cells per third
+   of a second and wrap to the next row, matching the CLI's 30 phases/s. */
+.night {
+  width: min(100%, 530px);
+  margin: auto;
+  aspect-ratio: 400 / 390;
+  background: url(night.png) 0 0 / 1000% 600% no-repeat;
+  animation: night-x calc(2s / 6) steps(10) infinite, night-y 2s steps(6) infinite;
 }
-canvas,
-.scene img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  position: absolute;
-  inset: 0;
-}
-.scene img {
-  background: #090a12;
-}
-.controls {
-  margin: 0 auto;
-  width: fit-content;
-  display: flex;
-  align-items: center;
-  font-size: 12px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  gap: 10px;
-  color: #b6b2cb;
-}
-.controls span {
-  min-width: 147px;
-  text-align: center;
-}
-.controls em {
-  color: var(--aqua);
-  font-style: normal;
-}
-.controls button {
-  width: 34px;
-  height: 34px;
-  border: 1px solid #39364e;
-  border-radius: 50%;
-  background: #1414219c;
-  display: grid;
-  place-items: center;
-}
-.controls svg {
-  width: 16px;
-  height: 16px;
-}
-.controls button:hover {
-  border-color: var(--violet);
-  color: var(--violet);
-}
-#prev svg {
-  transform: rotate(180deg);
-}
-#play svg {
-  stroke-width: 3;
-}
+@keyframes night-x { to { background-position-x: calc(1000% / 9); } }
+@keyframes night-y { to { background-position-y: 120%; } }
 .section-title,
 .support,
 .steps section div {
@@ -694,9 +647,6 @@ footer span {
     width: min(500px, 100%);
     margin-top: 12px;
   }
-  .scene {
-    margin-bottom: -6px;
-  }
   main:before {
     height: 1140px;
     mask-image: radial-gradient(ellipse at 60% 66%, black, transparent 65%);
@@ -802,13 +752,6 @@ footer span {
   .ctas .small {
     display: none;
   }
-  .controls {
-    gap: 7px;
-  }
-  .controls button {
-    width: 39px;
-    height: 39px;
-  }
   .eyebrow {
     font-size: 11px;
   }
@@ -874,9 +817,6 @@ footer span {
   .donate {
     font-size: 12px;
     padding: 8px;
-  }
-  .controls span {
-    min-width: 125px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1010,8 +950,12 @@ footer span {
 .score th:first-child { width: 36%; }
 .score small { display: block; margin-top: 5px; font-size: .93em; font-style: italic; }
 .score th small { font-size: .8em; }
-.score td.winner { background: #333; font-weight: 700; }
-.score td:nth-child(2).winner { background: #183e73; }
+.score .reduction { background: #183e73; font-weight: 700; color: #fff; border-color: #46638c; }
+.score th.reduction { background: #12335e; }
+.score td.reduction { font-size: 1.13em; }
+.score .sum .reduction { background: #20559a; }
+.score td.reduction.increase { color: #ffcead; }
+.score-scroll:focus-visible { outline-offset: 1px; }
 .score tfoot :is(td,th) { border-top-color: #777; }
 .score > p { font-size: 14px; padding: 16px 0; }
 @media(max-width: 900px) {
@@ -1060,32 +1004,9 @@ main::before { background-size: 48px 48px; mask-image: linear-gradient(black,tra
 .platform { font: 13px var(--mono); color: #b7b6cc; }
 .platform a { display: inline-flex; align-items: center; gap: 6px; color: var(--aqua); }
 .platform svg { width: 16px; height: 16px; }
-.scene { isolation: isolate; }
-.scope { position: absolute; inset: -4% 0 8%; pointer-events: none; background: radial-gradient(ellipse closest-side,#5b3be939,transparent); }
-.scope::before, .scope::after { content: ''; position:absolute; inset: 5% 6%; border: 1px dashed #a8b6ff38; border-radius: 50%; transform: rotate(-24deg); }
-.scope::after { inset: 13% 0; transform: rotate(24deg); border-style: solid; border-color: #9b8dff23; }
-.controls { border: 1px solid #40385d; padding: 4px; border-radius: 10px; background: #100f1ecc; }
-#replay, #review { scroll-margin-top: 30px; }
-.playback { padding: clamp(20px,3vw,38px); margin-bottom: clamp(55px,7vw,98px); position: relative; border: 1px solid #4d466b; border-radius: 16px; background: linear-gradient(115deg,#1e1939,#101221 60%,#122429); }
-.run-head, .tracks > div:not(.track) { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.run-head h2 { font-size: clamp(29px,3.2vw,44px); }
-.run-head label { color: #b9b4d2; font: 14px var(--mono); max-width: 100%; }
-#run-picker { background: #0d0f1e; border: 1px solid #51486b; color: var(--ink); font: 500 14px Inter,sans-serif; padding: 12px; margin-left: 8px; border-radius: 6px; }
-.run-grid { display: grid; grid-template-columns: 1.65fr 1fr; align-items: center; gap: 6%; margin: 28px 0; }
-.tracks { font-size: 15px; color: #d5d4e6; }
-.tracks b { color: #ccb5ff; font: 21px var(--mono); }
-#run-after { color: var(--volt); }
-.track { position: relative; height: 25px; margin: 8px 0 20px; background: #2b2d41; border-radius: 3px; overflow: hidden; }
-.track i { display: block; height: 100%; background: linear-gradient(90deg,#7452de,#c2a4ff); transform-origin: left; }
-.track.fast { margin-bottom: 0; }
-.track.fast i { transform: scaleX(.330862); background: linear-gradient(90deg,var(--volt),var(--aqua)); }
-.track::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(2% - 2px),#101221 0 2%); }
-.readout { border-left: 1px solid #ffffff27; padding-left: 12%; font: 14px var(--mono); color: #dbdced; }
-.readout b { display: block; color: var(--volt); font: 700 clamp(54px,6vw,84px)/1 var(--display); letter-spacing: -.07em; margin-bottom: 6px; }
-#replay-button, .demo-actions button { font: 600 14px Inter,sans-serif; padding: 11px 16px; border-radius: 6px; color: var(--ink); border: 1px solid #707196; }
-#replay-button { margin-top: 17px; }
-#replay-button:hover, .demo-actions button:hover { border-color: var(--volt); color: var(--volt); }
-#run-note { font-size: 13px; max-width: 970px; color: #bdbdd2; }
+#review { scroll-margin-top: 30px; }
+.demo-actions button { font: 600 14px Inter,sans-serif; padding: 11px 16px; border-radius: 6px; color: var(--ink); border: 1px solid #707196; }
+.demo-actions button:hover { border-color: var(--volt); color: var(--volt); }
 .rust-board { padding-bottom: clamp(48px,6vw,84px); }
 .cost-grid article, .records { border-radius: 12px; }
 .review-demo { display: grid; grid-template-columns: 4fr 6fr; gap: 5%; align-items: center; padding-bottom: clamp(60px,9vw,118px); }
@@ -1116,20 +1037,10 @@ main::before { background-size: 48px 48px; mask-image: linear-gradient(black,tra
   .hero h1 { font-size: clamp(38px,10vw,65px); }
   .intro p { max-width: 460px; }
   .platform { font-size: 12px; gap: 8px; }
-  .run-head { flex-wrap: wrap; }
   .review-demo { text-align: center; }
   .demo-terminal { text-align: left; }
 }
 @media (max-width: 680px) {
-  .scope { inset: -5% 0 8%; }
-  .run-head label { width: 100%; font-size: 0; }
-  #run-picker { width: 100%; margin: 0; font-size: 13px; padding-inline: 6px; }
-  .run-grid { display: block; margin: 20px 0; }
-  .tracks { font-size: 13px; }
-  .track { height: 19px; }
-  .readout { margin-top: 20px; border: 0; padding: 0; display: flex; justify-content: space-between; align-items: center; font-size: 11px; }
-  .readout b { font-size: 40px; }
-  #replay-button { margin: 0; padding: 12px 8px; font-size: 12px; }
   .demo-terminal > * { padding-inline: 14px; }
   .demo-terminal pre { font-size: 12px; }
   .hero .ctas .button { font-size: 13px; padding-inline: 10px; }
@@ -1137,7 +1048,6 @@ main::before { background-size: 48px 48px; mask-image: linear-gradient(black,tra
 @media (max-width: 380px) {
   .hero .ctas .button { font-size: 12px; padding-inline: 7px; }
   .hero .eyebrow, .platform { font-size: 10px; }
-  .readout b { font-size: 34px; }
 }
 
 /* Focused repair and streaming results */
