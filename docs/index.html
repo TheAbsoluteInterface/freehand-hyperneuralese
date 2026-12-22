@@ -28,7 +28,7 @@
       </style></noscript
     >
     <link rel="stylesheet" href="style.css?v=solar1" />
-    <script defer src="app.js?v=solar1"></script>
+    <script defer src="app.js?v=tokens1"></script>
   </head>
   <body id="overview">
     <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -88,9 +88,9 @@
         <section class="rust-board" aria-labelledby="rust-title">
           <div class="eyebrow"><i></i>01 / Benchmarks · Freehand 0.1.6</div>
           <h2 id="rust-title">Rust benchmarks</h2>
-          <p>One call per attempt, same model and starting file. Focused repairs send named functions and supporting context when possible.</p>
+          <p>Each workflow used 21 model calls and no tools: one call per attempt, same model and starting file. Focused repairs send named functions and supporting context when possible.</p>
           <div class="metric-switch" role="group" aria-label="Compare session metrics" hidden>
-            <button aria-pressed="true">All tokens</button><button aria-pressed="false">Excluding cache</button><button aria-pressed="false">Output tokens</button><button aria-pressed="false">Model calls</button><button aria-pressed="false">Tool calls</button>
+            <button aria-pressed="true">All tokens</button><button aria-pressed="false">Excluding cache</button><button aria-pressed="false">Output tokens</button>
           </div>
           <p id="metric-note" aria-live="polite">Input + output across all turns, including cached input once. Reduction compares focused repairs with the full file.</p>
           <article class="score scale-score">
@@ -99,49 +99,49 @@
             <table aria-label="DeepSeek Flash · Focus · All tokens">
               <thead><tr><th scope="col">Benchmark</th><th scope="col" class="reduction">Reduction</th><th scope="col">Focused</th><th scope="col">Full file</th><th scope="col">Passed</th></tr></thead>
               <tbody>
-              <tr data-base="12364,12364,1329,3,0" data-patch="5753,5753,695,3,0" data-task="Billing">
+              <tr data-base="12364,12364,1329" data-patch="5753,5753,695" data-task="Billing">
                 <th scope="row">Billing<small>Tiered pricing &amp; invoices</small></th>
                 <td class="reduction">53.5%</td>
                 <td class="focused"><span>5,753</span><small>$0.008533</small></td>
                 <td><span>12,364</span><small>$0.017680</small></td>
                 <td>3/3<small>vs 3/3</small></td>
               </tr>
-              <tr data-base="12054,12054,488,3,0" data-patch="4687,4687,490,3,0" data-task="Rail travel">
+              <tr data-base="12054,12054,488" data-patch="4687,4687,490" data-task="Rail travel">
                 <th scope="row">Rail travel<small>Timetables &amp; discounts</small></th>
                 <td class="reduction">61.1%</td>
                 <td class="focused"><span>4,687</span><small>$0.006647</small></td>
                 <td><span>12,054</span><small>$0.014006</small></td>
                 <td>3/3<small>vs 3/3</small></td>
               </tr>
-              <tr data-base="16984,16984,729,3,0" data-patch="4907,4907,461,3,0" data-task="Warehouse">
+              <tr data-base="16984,16984,729" data-patch="4907,4907,461" data-task="Warehouse">
                 <th scope="row">Warehouse<small>Inventory &amp; expiry</small></th>
                 <td class="reduction">71.1%</td>
                 <td class="focused"><span>4,907</span><small>$0.006751</small></td>
                 <td><span>16,984</span><small>$0.019900</small></td>
                 <td>3/3<small>vs 2/3</small></td>
               </tr>
-              <tr data-base="13666,13666,417,3,0" data-patch="4915,4915,376,3,0" data-task="Bookstore">
+              <tr data-base="13666,13666,417" data-patch="4915,4915,376" data-task="Bookstore">
                 <th scope="row">Bookstore<small>Shipping &amp; pagination</small></th>
                 <td class="reduction">64.0%</td>
                 <td class="focused"><span>4,915</span><small>$0.006419</small></td>
                 <td><span>13,666</span><small>$0.015334</small></td>
                 <td>3/3<small>vs 3/3</small></td>
               </tr>
-              <tr data-base="24615,24615,896,3,0" data-patch="7381,7381,1699,3,0" data-task="Calendar">
+              <tr data-base="24615,24615,896" data-patch="7381,7381,1699" data-task="Calendar">
                 <th scope="row">Calendar<small>ISO dates · intl</small></th>
                 <td class="reduction">70.0%</td>
                 <td class="focused"><span>7,381</span><small>$0.014177</small></td>
                 <td><span>24,615</span><small>$0.028199</small></td>
                 <td>2/3<small>vs 0/3</small></td>
               </tr>
-              <tr data-base="16460,16460,544,3,0" data-patch="2716,2716,319,3,0" data-task="Easing">
+              <tr data-base="16460,16460,544" data-patch="2716,2716,319" data-task="Easing">
                 <th scope="row">Easing<small>Animation curves · emath</small></th>
                 <td class="reduction">83.5%</td>
                 <td class="focused"><span>2,716</span><small>$0.003992</small></td>
                 <td><span>16,460</span><small>$0.018636</small></td>
                 <td>3/3<small>vs 2/3</small></td>
               </tr>
-              <tr data-base="19606,19606,642,3,0" data-patch="7938,7938,675,3,0" data-task="Unicode">
+              <tr data-base="19606,19606,642" data-patch="7938,7938,675" data-task="Unicode">
                 <th scope="row">Unicode<small>Letter case · inflections</small></th>
                 <td class="reduction">59.5%</td>
                 <td class="focused"><span>7,938</span><small>$0.010638</small></td>
@@ -150,7 +150,7 @@
               </tr>
               </tbody>
               <tfoot>
-              <tr class="sum" data-base="115749,115749,5045,21,0" data-patch="38297,38297,4715,21,0" data-task="Total">
+              <tr class="sum" data-base="115749,115749,5045" data-patch="38297,38297,4715" data-task="Total">
                 <th scope="row">Total<small>7 tasks · 21 pairs</small></th>
                 <td class="reduction">66.9%</td>
                 <td class="focused"><span>38,297</span><small>$0.057157</small></td>
@@ -176,25 +176,25 @@
             <table aria-label="DeepSeek Flash · All tokens">
               <thead><tr><th scope="col">Benchmark</th><th scope="col" class="reduction">Reduction</th><th scope="col">Rust patch</th><th scope="col">Ordinary</th></tr></thead>
               <tbody>
-              <tr data-base="4135,1703,435,3,2" data-patch="711,711,169,1,0" data-task="Stock allocation">
+              <tr data-base="4135,1703,435" data-patch="711,711,169" data-task="Stock allocation">
                 <th scope="row">Stock allocation<small>Inventory management</small></th>
                 <td class="reduction">82.8%</td>
                 <td class="focused"><span>711</span><small>$0.001387</small></td>
                 <td><span>4,135</span><small>$0.003686</small></td>
               </tr>
-              <tr data-base="7935,3071,865,4,3" data-patch="540,540,20,1,0" data-task="Recent keys">
+              <tr data-base="7935,3071,865" data-patch="540,540,20" data-task="Recent keys">
                 <th scope="row">Recent keys<small>Key tracking</small></th>
                 <td class="reduction">93.2%</td>
                 <td class="focused"><span>540</span><small>$0.000620</small></td>
                 <td><span>7,935</span><small>$0.007017</small></td>
               </tr>
-              <tr data-base="8555,3307,607,4,3" data-patch="857,857,352,1,0" data-task="Path cleanup">
+              <tr data-base="8555,3307,607" data-patch="857,857,352" data-task="Path cleanup">
                 <th scope="row">Path cleanup<small>Path normalization</small></th>
                 <td class="reduction">90.0%</td>
                 <td class="focused"><span>857</span><small>$0.002265</small></td>
                 <td><span>8,555</span><small>$0.006260</small></td>
               </tr>
-              <tr data-base="3519,1599,228,3,2" data-patch="527,527,61,1,0" data-task="Byte runs">
+              <tr data-base="3519,1599,228" data-patch="527,527,61" data-task="Byte runs">
                 <th scope="row">Byte runs<small>Run-length encoding</small></th>
                 <td class="reduction">85.0%</td>
                 <td class="focused"><span>527</span><small>$0.000771</small></td>
@@ -202,7 +202,7 @@
               </tr>
               </tbody>
               <tfoot>
-              <tr class="sum" data-base="24144,9680,2135,14,10" data-patch="2635,2635,602,4,0" data-task="Total">
+              <tr class="sum" data-base="24144,9680,2135" data-patch="2635,2635,602" data-task="Total">
                 <th scope="row">Total<small>4 paired tasks</small></th>
                 <td class="reduction">89.1%</td>
                 <td class="focused"><span>2,635</span><small>$0.005043</small></td>
@@ -211,7 +211,7 @@
               </tfoot>
             </table>
             </div>
-            <p>Two patches applied live. Path cleanup and byte runs needed a parser fix and offline replay of the original replies. No new model calls. <a href="https://github.com/TheAbsoluteInterface/freehand-hyperneuralese/tree/main/bench/rust/deepseek/">Protocol &amp; data ↗</a></p>
+            <p>Model calls fell from 14 to 4 and tool calls from 10 to 0. Two patches applied live. Path cleanup and byte runs needed a parser fix and offline replay of the original replies. No new model calls. <a href="https://github.com/TheAbsoluteInterface/freehand-hyperneuralese/tree/main/bench/rust/deepseek/">Protocol &amp; data ↗</a></p>
           </article>
           <article class="score">
             <div class="score-heading"><h3>gpt-6.3-astra</h3><span>Low effort · 2 pairs</span><b>22/22 checks per workflow</b></div>
@@ -219,13 +219,13 @@
             <table aria-label="gpt-6.3-astra · All tokens">
               <thead><tr><th scope="col">Benchmark</th><th scope="col" class="reduction">Reduction</th><th scope="col">Rust patch</th><th scope="col">Ordinary</th></tr></thead>
               <tbody>
-              <tr data-base="2052,2052,217,2,1" data-patch="670,670,58,1,0" data-task="Interval merging">
+              <tr data-base="2052,2052,217" data-patch="670,670,58" data-task="Interval merging">
                 <th scope="row">Interval merging<small>Inclusive ranges</small></th>
                 <td class="reduction">67.3%</td>
                 <td class="focused"><span>670</span><small>$0.000902</small></td>
                 <td><span>2,052</span><small>$0.002920</small></td>
               </tr>
-              <tr data-base="2154,2154,253,2,1" data-patch="681,681,57,1,0" data-task="Escaped records">
+              <tr data-base="2154,2154,253" data-patch="681,681,57" data-task="Escaped records">
                 <th scope="row">Escaped records<small>Record parsing</small></th>
                 <td class="reduction">68.4%</td>
                 <td class="focused"><span>681</span><small>$0.000909</small></td>
@@ -233,7 +233,7 @@
               </tr>
               </tbody>
               <tfoot>
-              <tr class="sum" data-base="4206,4206,470,4,2" data-patch="1351,1351,115,2,0" data-task="Total">
+              <tr class="sum" data-base="4206,4206,470" data-patch="1351,1351,115" data-task="Total">
                 <th scope="row">Total<small>2 paired tasks</small></th>
                 <td class="reduction">67.9%</td>
                 <td class="focused"><span>1,351</span><small>$0.001811</small></td>
@@ -242,7 +242,7 @@
               </tfoot>
             </table>
             </div>
-            <p>Both patches applied live. The ordinary sessions included extra Rust toolchain diagnostics, which increased their token counts. <a href="https://github.com/TheAbsoluteInterface/freehand-hyperneuralese/tree/main/bench/rust/">Protocol &amp; data ↗</a></p>
+            <p>Model calls fell from 4 to 2 and tool calls from 2 to 0. Both patches applied live. The ordinary sessions included extra Rust toolchain diagnostics, which increased their token counts. <a href="https://github.com/TheAbsoluteInterface/freehand-hyperneuralese/tree/main/bench/rust/">Protocol &amp; data ↗</a></p>
           </article>
           <a class="textlink" href="https://github.com/TheAbsoluteInterface/freehand-hyperneuralese/blob/main/bench/rust/README.md">Try a Rust patch and verify it locally ↗</a>
         </section>
