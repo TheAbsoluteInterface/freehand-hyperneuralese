@@ -5,6 +5,8 @@ Start with `rg -i "keyword" MAP.md`. Open the linked card for symbol names and l
 Chat: `adapter/concentrate.py` → Rust: `adapter/rust_patch.py` → `adapter/table_plan.py:request` → `bench/rust/check.rs`. Runtime: `resources/runner.py` → `adapter/launch.py`. Installation: `install.py`. Site: `docs/index.html` + `docs/app.js`.
 
 
+**Artist workflow:** [Setup, routing and file map](ARTIST.md#code-map) → `adapter/artist.py`, `menial.py`, `menial_budget.py`, `menial_worker.py`, `pen_local.py`, `pen_setup.py` · `resources/hh-menial`, `resources/hh-pen` · `tests/artist_checks.py` · `docs/index.html#artist`.
+
 ## .github
 
 - [`.github/FUNDING.yml`](file-guide/.github/FUNDING.yml.md) — GitHub funding configuration naming TheAbsoluteInterface sponsor account.

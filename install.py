@@ -177,7 +177,7 @@ def target_manifest():
     hashes = {name: hashlib.sha256(path.read_bytes()).hexdigest() for name, path in sorted(files.items())}
     # Bootstrap changes also deserve an upgrade even when the adapter has not changed.
     bootstrap = {name: hashlib.sha256((SOURCE / 'resources' / name).read_bytes()).hexdigest()
-                 for name in ('launcher', 'runner.py', 'hn', 'konsole.bash')}
+                 for name in ('launcher', 'runner.py', 'hn', 'hh-pen', 'hh-menial', 'konsole.bash')}
     return {'freehand': FREEHAND_VERSION, 'python': list(sys.version_info[:2]),
             'files': hashes, 'bootstrap': bootstrap}
 
@@ -273,6 +273,8 @@ def prepare_release(manifest, protected=()):
 def bootstrap_files():
     result = {ROOT / 'runner.py': (SOURCE / 'resources/runner.py').read_bytes(),
               ROOT / 'bin/hn': (SOURCE / 'resources/hn').read_bytes()}
+    for helper in ('hh-menial', 'hh-pen'):
+        result[ROOT / 'bin' / helper] = (SOURCE / 'resources' / helper).read_bytes()
     hook = ROOT / 'konsole.bash'
     if (not hook.exists() or not hook.is_symlink() and hashlib.sha256(hook.read_bytes()).hexdigest()
             in (LEGACY_HOOK_HASH, hashlib.sha256((SOURCE / 'resources/konsole.bash').read_bytes()).hexdigest())):
@@ -309,7 +311,7 @@ def activate(state, *, fresh=False):
                     os.fchmod(launcher.fileno(), 0o700)
                 continue
             before[path] = (path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) if path.exists() else None
-            atomic_write(path, content, 0o700 if path in (COMMAND, ROOT / 'bin/hn') else 0o600)
+            atomic_write(path, content, 0o700 if path == COMMAND or path.parent == ROOT / 'bin' else 0o600)
         if not owned_link():
             SHORT.symlink_to(COMMAND.name)
             linked = True

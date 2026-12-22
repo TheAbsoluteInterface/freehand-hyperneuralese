@@ -135,6 +135,7 @@ def configure(spin=False, *, table=False):
     standard_home = Path(os.getenv('FREEHAND_HOME') or Path.home() / '.freehand').expanduser().resolve()
     if standard_home == PROFILE.resolve():
         raise SystemExit('Launch outside the existing Hyper Neuralese session.')
+    os.environ['HH_SIGNIN_HOME'] = str(standard_home)
     os.environ['FREEHAND_HOME'] = str(PROFILE)
     os.environ['PATH'] = str(DATA_ROOT / 'bin') + os.pathsep + os.environ.get('PATH', os.defpath)
     os.environ['HN_SCOPE'] = 'freehand-hyperneuralese'
@@ -160,6 +161,12 @@ def configure(spin=False, *, table=False):
     from hn_globe import install
     install(ui, spin=spin)
     extra = {'/hn': 'Hyper Neuralese help (offline)', '/hnfix': 'PACKAGE [task] · preview failing unittest source locally'}
+    import menial, pen_local
+    if not table:
+        menial.install(Agent)
+    controls = {'/menial': menial.control, '/pen': pen_local.control}
+    extra.update({'/menial': 'Artist helpers · true, false, model, split or status',
+                  '/pen': 'Local Qwen · true, false or status'})
     ui.COMMAND_GROUPS.append(('Hyper Neuralese', extra))
     ui.COMMANDS.update(extra)
     ui.NEEDS_ARG.add('/hnfix')
@@ -168,7 +175,16 @@ def configure(spin=False, *, table=False):
     native_print = cli.run_print
     native_interactive = cli.run_interactive
 
+    def control(text):
+        parts = text.split(maxsplit=1)
+        if parts and parts[0] in controls:
+            return controls[parts[0]](parts[1] if len(parts) == 2 else '')
+        return None
+
     def command(app, text):
+        result = control(text)
+        if result is not None:
+            return app.say(result)
         name, _, rest = text.partition(' ')
         if name == '/hn':
             return app.say(HELP)
@@ -188,6 +204,10 @@ def configure(spin=False, *, table=False):
             if task.strip() == '-':
                 print('Expected a task on standard input.', file=sys.stderr)
                 return 2
+        result = control(task)
+        if result is not None:
+            print(result)
+            return 0
         if task.strip() == '/hn':
             print(HELP)
             return 0
@@ -218,6 +238,21 @@ def configure(spin=False, *, table=False):
 
 if __name__ == '__main__':
     args = sys.argv[1:]
+    if args[:1] == ['pen-setup']:
+        from pen_setup import main
+        sys.exit(main(args[1:]))
+    if args[:1] == ['--pen-pipe']:
+        import runpy
+        sys.argv = [str(ROOT / 'pen_local.py'), *args[1:]]
+        runpy.run_path(sys.argv[0], run_name='__main__')
+        sys.exit(0)
+    if args[:1] == ['--menial-pipe']:
+        if not os.environ.get('HH_SIGNIN_HOME'):
+            sys.exit('No originating Hyperhand sign-in context. No request sent.')
+        os.environ['FREEHAND_HOME'] = os.environ['HH_SIGNIN_HOME']
+        configure()
+        from menial_worker import main
+        sys.exit(main(args[1:]))
     if args == ['--version']:
         print('freehand', check_version())
     elif args == ['-p', '/hn']:

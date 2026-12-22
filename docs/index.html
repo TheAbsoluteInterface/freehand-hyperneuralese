@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Hyperhand — Focused Rust repairs and streaming tables for Freehand</title>
+    <title>Hyperhand — Artist workflow, focused Rust repairs and streaming tables</title>
     <meta
       name="description"
       content="Explore 21 paired Rust repair attempts on DeepSeek Flash: 66.9% fewer tokens and 18 vs 13 passes. Compare reductions, price sessions and launch with hyperhand."
@@ -27,7 +27,7 @@
         }
       </style></noscript
     >
-    <link rel="stylesheet" href="style.css?v=solar1" />
+    <link rel="stylesheet" href="style.css?v=artist1" />
     <script defer src="app.js?v=tokens1"></script>
   </head>
   <body id="overview">
@@ -57,7 +57,7 @@
         >
         <nav id="menu" aria-label="Main">
           <a class="current" href="#benchmarks">Benchmarks</a><a href="#cost">Session costs</a
-          ><a href="#install">Install</a>
+          ><a href="#artist">Artist</a><a href="#install">Install</a>
         </nav>
         <div class="actions">
           <a class="donate" href="https://github.com/sponsors/TheAbsoluteInterface"
@@ -71,7 +71,7 @@
     <main>
       <section class="wrap hero" aria-label="Introduction">
         <div class="intro">
-          <div class="eyebrow"><i></i>Hyperhand &nbsp; / &nbsp; Freehand CLI</div>
+          <div class="eyebrow"><i></i>Hyperhand CLI &nbsp; / &nbsp; <a href="#artist">One artist. Two pens. ↘</a></div>
           <h1>Rust in focus. <br /><span>66.9%</span> <br />fewer tokens.</h1>
           <p>Across 21 paired Rust attempts on <strong>DeepSeek Flash</strong>, focused repairs used 38,297 tokens instead of 115,749. <strong>18 passed</strong> independent tests, up from 13 with full files.</p>
           <div class="ctas">
@@ -377,6 +377,48 @@
           wrapper or later runtime upgrades. Savings don’t stack or predict your bill. Repairs used 18.1% more
           output tokens and took 8.5% longer; cache and pricing differences can reverse the cost benefit.
         </p>
+      </section>
+      <section class="wrap studio" id="artist" aria-labelledby="artist-title">
+        <div class="folio">
+          <div class="eyebrow"><i></i>Hyperhand / Artist workflow</div>
+          <h2 id="artist-title">One artist.<br /><em>Two pens.</em></h2>
+          <svg class="ink-trail" viewBox="0 0 448 124" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="ink" x1="0" y1="0" x2="388" y2="0" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#b69aff"/><stop offset=".58" stop-color="#70eeed"/><stop offset="1" stop-color="#c6ff50"/>
+              </linearGradient>
+              <pattern id="draft" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#b69aff" opacity=".32"/></pattern>
+            </defs>
+            <rect width="448" height="124" fill="url(#draft)"/>
+            <path d="M7 86C33 84 96 16 101 32S47 107 70 101C119 90 205 6 196 27S110 119 160 97C223 68 271 22 244 59S255 80 282 65Q299 55 298 64C295 84 315 61 334 77" stroke="url(#ink)" stroke-width="4" stroke-linecap="round"/>
+            <g transform="translate(334 77) rotate(-29)" stroke-linejoin="round" stroke-width="2">
+              <path d="M0 0Q26 -8 38 -21L66 -15V15L38 21Q26 8 0 0Z" stroke="#c6ff50" fill="#1e2e2c"/>
+              <path d="M0 0H32" stroke="#c6ff50"/><circle cx="35" r="4" fill="#c6ff50"/>
+              <rect x="65" y="-19" width="8" height="38" rx="2" fill="#c6ff50"/>
+              <path d="M78 -16H105L113 -9V9L105 16H78Z" stroke="#70eeed" fill="#122338"/>
+              <path d="M82 -9H104" stroke="#70eeed"/>
+            </g>
+          </svg>
+          <p>Your main model sets the direction, chooses the type and color, makes the edits and checks the result. It can hand off routine work without handing over the design.</p>
+          <a class="textlink" href="https://github.com/TheAbsoluteInterface/freehand-hyperneuralese/blob/main/ARTIST.md">Setup &amp; privacy <svg class="small"><use href="#arrow" /></svg></a>
+        </div>
+        <div class="pens">
+          <div class="pen-row">
+            <div><h3>Menial</h3><code>/menial true</code></div>
+            <span>Remote / Luna or DeepSeek</span>
+            <p>Extract failing tests, compare logs or draft copy. Selected text goes to your active provider and can use paid tokens.</p>
+          </div>
+          <div class="pen-row">
+            <div><h3>Pen</h3><code>/pen true</code></div>
+            <span>Local / Qwen3.5-9B</span>
+            <p>Read selected text on your NVIDIA GPU. Run <code>hyperhand pen-setup</code> once in Bash (~6.8 GB). The main model still sees your task and returned reports.</p>
+          </div>
+          <div class="handoff">
+            <h3>Default handoff</h3>
+            <div class="ruler"><span>50% remote</span><span>50% local</span></div>
+            <p>Both helpers start off. With both on, a 10% Codex allowance switches helpers at 5 observed points. Without a budget, the first two helper attempts go remote, then local. The main model stays active. This is routing, not a savings guarantee or a hard cap.</p>
+          </div>
+        </div>
       </section>
       <section class="wrap split" id="install">
         <div>

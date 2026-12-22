@@ -1,0 +1,5 @@
+#!/bin/bash
+set -eu
+export HN_SCOPE=freehand-hyperneuralese
+root="$HOME/.local/share/freehand-hyperneuralese"
+exec python3 -ISB "$root/runner.py" --menial-pipe "$@"

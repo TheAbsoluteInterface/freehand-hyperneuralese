@@ -1044,3 +1044,37 @@ main::before { background-size: 48px 48px; mask-image: linear-gradient(black,tra
   .stream-panel { grid-template-columns: 1fr; gap: 18px; }
   .scale-score th small { font-size: 10px; }
 }
+
+/* Artist folio — a nib and a single continuous ink stroke. */
+.hero .eyebrow a:hover { text-decoration: underline; }
+.studio {
+  display: grid; grid-template-columns: 1fr 1.14fr; gap: clamp(32px,7vw,110px);
+  align-items: center; padding-block: clamp(56px,7vw,96px); border-top: 1px solid var(--line);
+  background: radial-gradient(ellipse 54% 65% at 17% 46%,#30215950,transparent);
+}
+.studio > * { min-width: 0; }
+.folio .eyebrow { color: var(--volt); }
+.folio h2 { margin: 24px 0 0; font: 700 clamp(48px,6vw,86px)/1.02 var(--font); letter-spacing: -.085em; }
+.folio em { color: var(--volt); }
+.ink-trail { display: block; width: 100%; height: auto; margin: 6px 0 20px; stroke: none; fill: none; }
+.studio p { color: #c2c5d9; font-size: 16px; line-height: 1.6; }
+.folio .textlink { margin-top: 20px; }
+.pen-row { --accent: var(--violet); padding-block: 24px; border-top: 1px solid #38364e; }
+.pen-row:nth-child(2) { --accent: var(--aqua); }
+.pen-row > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.pen-row h3 { font: 700 28px/1.2 var(--font); letter-spacing: -.055em; }
+.pen-row span { display: block; color: var(--accent); font-size: 14px; margin: 8px 0; }
+.pen-row code { color: var(--accent); font-size: 15px; }
+.pen-row div code { background: #161725; border: 1px solid #393a56; padding: 5px 10px; border-radius: 5px; }
+.handoff { border-top: 1px solid #38364e; padding-top: 24px; }
+.handoff h3 { font-size: 17px; }
+.ruler { display: flex; gap: 3px; margin: 14px 0; }
+.ruler span { flex: 1; padding: 7px 0; text-align: center; color: #101422; background: var(--violet); font: 700 14px var(--font); }
+.ruler span + span { background: var(--aqua); }
+.handoff p { font-size: 14px; color: #b5b6d0; }
+@media (max-width: 800px) {
+  .studio { grid-template-columns: 1fr; }
+  .folio h2 { font-size: clamp(43px,10vw,72px); }
+  .ink-trail { max-width: 420px; }
+}
+@media (max-width: 420px) { .hero .eyebrow { font-size: 10px; letter-spacing: 0; } }

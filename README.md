@@ -4,7 +4,7 @@
 
 **`hyperhand`** opens Freehand with a rotating dot-art globe, compact startup instructions and local tools for tables, Rust and Python repairs. Your existing **`freehand`** command still opens ordinary Freehand.
 
-[Interactive benchmarks](https://theabsoluteinterface.github.io/freehand-hyperneuralese/#benchmarks) · [Full-session cost calculator](https://theabsoluteinterface.github.io/freehand-hyperneuralese/#cost) · [Install](#install) · [Commands](#commands) · [Uninstall](#uninstall) · [♥ Sponsor](https://github.com/sponsors/TheAbsoluteInterface)
+[Artist workflow](#one-artist-two-pens) · [Interactive benchmarks](https://theabsoluteinterface.github.io/freehand-hyperneuralese/#benchmarks) · [Full-session cost calculator](https://theabsoluteinterface.github.io/freehand-hyperneuralese/#cost) · [Install](#install) · [Commands](#commands) · [Uninstall](#uninstall) · [♥ Sponsor](https://github.com/sponsors/TheAbsoluteInterface)
 
 **66.9% fewer tokens, more passing repairs.** In 21 paired DeepSeek Flash attempts, focused Rust repairs used **38,297** tokens vs **115,749** with the previous full-file planner. Both made one call per attempt. **18/21 passed** independent checks, up from **13/21**. Failures included.
 
@@ -15,6 +15,17 @@
 *DeepSeek Flash · Full-session tokens. Italics show estimated total USD for each row at $1 input, $0.10 cached input and $5 output per million tokens, not provider prices. Passes show focused vs full file. [Change the rates](https://theabsoluteinterface.github.io/freehand-hyperneuralese/#cost).*
 
 **Start `hyperhand` and just ask.** Try “Fix shipping_cost and page_ids in src/lib.rs. Pages start at one.” Choose **One call** for a focused diff. Apply it or keep the original without paying for a second request. [More examples](#just-ask) · [Compare reductions](https://theabsoluteinterface.github.io/freehand-hyperneuralese/#benchmarks)
+
+## One artist. Two pens.
+
+**Your main model directs the design, makes the edits and checks the result.** That instruction follows new and resumed Hyperhand chats. Enable either helper once, then just describe what you want.
+
+| Optional helper | Enable in chat | Where the work goes |
+|---|---|---|
+| **Menial** | `/menial true` | Selected text goes to Luna on OpenAI or your DeepSeek helper for log triage, extraction and drafts. May incur charges. |
+| **Pen** | `/pen true` | Qwen3.5-9B runs on your NVIDIA GPU. Run `hyperhand pen-setup` in Bash first (~6.8 GB). The main model still sees the task and reports. |
+
+Both start off. With both on, the first two helper attempts normally go remote, then local. With an explicit 10% Codex allowance, the default switch is at 5 observed percentage points instead. The main model stays active. This is routing, not a hard cap or a claim about the Rust benchmarks. [Setup, privacy, model selection and tests](ARTIST.md) · [See the handoff](https://theabsoluteinterface.github.io/freehand-hyperneuralese/#artist)
 
 ## Rust benchmarks
 
@@ -206,6 +217,7 @@ If `~/.local/share/freehand-hyperneuralese.saved/` already exists, move it elsew
 
 On success, uninstall:
 
+- Removes optional helper settings, local runtime and downloaded Pen weights.
 - Removes the managed `hyperhand` and `freehand-hyperneuralese` launchers, **all Hyperhand-managed software environments including the retained fallback**, and the exact managed Bash hook. Other Bash edits are preserved.
 - Saves the following under `~/.local/share/freehand-hyperneuralese.saved/`, when present:
   - `profile/`: sessions, settings, history, project trust, custom profile instructions and any workspaces stored there.

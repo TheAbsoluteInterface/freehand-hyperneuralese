@@ -62,6 +62,16 @@ hyperhand icons --reset
 test "$(cat "$root/selected-icon")" = 'night:1'
 release=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["active"])' "$root/.release-state.json")
 "$root/$release/venv/bin/python" -B -m unittest discover -s tests -q
+"$root/$release/venv/bin/python" -IB tests/artist_checks.py
+hyperhand -p /menial | grep -F 'Menial off'
+hyperhand -p '/menial true' | grep -F 'Menial on'
+hyperhand -p '/menial false' | grep -F 'Menial off'
+hyperhand -p '/pen true' | grep -F 'pen-setup'
+hyperhand pen-setup --help | grep -F 'Qwen'
+for worker in hh-pen hh-menial; do
+  test -x "$root/bin/$worker"
+  if echo test | "$root/bin/$worker" test; then exit 1; fi
+done
 python3 install.py --uninstall
 cmp "$HOME/.bashrc" "$tmp/before"
 test ! -e "$root"
