@@ -3,18 +3,18 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Hyperhand — One-call Rust repairs for Freehand</title>
+    <title>Hyperhand — Focused Rust repairs and streaming tables for Freehand</title>
     <meta
       name="description"
-      content="See how Hyperhand cut Rust session tokens by 89.1% on DeepSeek Flash and 67.9% on gpt-6.3-astra in separate trials. Compare tasks and price the measured usage."
+      content="Explore 21 paired Rust repair attempts on DeepSeek Flash: 66.9% fewer tokens and 18 vs 13 passes. Replay the counts, price sessions and launch with hyperhand."
     />
-    <meta property="og:title" content="Hyperhand · One call per Rust repair" />
-    <meta property="og:description" content="Play back six paired Rust trials and price full sessions. Preview and approve the same patch in one model call." />
+    <meta property="og:title" content="Hyperhand · 66.9% fewer tokens in 21 Rust pairs" />
+    <meta property="og:description" content="Focused vs full-file repairs on DeepSeek Flash. Explore every task, including failures, and see the million-row CSV test." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#090a12" />
     <meta
       property="og:image"
-      content="https://theabsoluteinterface.github.io/freehand-hyperneuralese/preview.png?v=boost"
+      content="https://theabsoluteinterface.github.io/freehand-hyperneuralese/preview.png?v=scale2"
     />
     <link rel="icon" href="mark.svg" />
     <link rel="preload" as="font" href="fonts/space-grotesk.woff2" type="font/woff2" crossorigin />
@@ -28,9 +28,9 @@
         }
       </style></noscript
     >
-    <link rel="stylesheet" href="style.css?v=boost" />
+    <link rel="stylesheet" href="style.css?v=scale2" />
     <script defer src="geometry.js"></script>
-    <script defer src="app.js?v=boost"></script>
+    <script defer src="app.js?v=scale2"></script>
   </head>
   <body id="overview">
     <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -75,8 +75,8 @@
       <section class="wrap hero" aria-label="Introduction">
         <div class="intro">
           <div class="eyebrow"><i></i>Hyperhand &nbsp; / &nbsp; Freehand CLI</div>
-          <h1>One call per fix. <br /><span>89.1%</span> <br />fewer tokens.</h1>
-          <p>Hyperhand cut total usage from 24,144 to 2,635 tokens across four <strong>DeepSeek Flash</strong> Rust repairs. Two patches needed offline replay.</p>
+          <h1>Rust in focus. <br /><span>66.9%</span> <br />fewer tokens.</h1>
+          <p>Across 21 paired Rust attempts on <strong>DeepSeek Flash</strong>, focused repairs used 38,297 tokens instead of 115,749. <strong>18 passed</strong> independent tests, up from 13 with full files.</p>
           <div class="ctas">
             <a class="button primary" href="#install"><svg><use href="#cli" /></svg>Get Hyperhand</a>
             <a class="button" href="#replay">Replay the run <svg class="small"><use href="#down" /></svg></a>
@@ -114,94 +114,183 @@
         </div>
         <div class="run-grid">
           <div class="tracks">
-            <div>Ordinary Hyperhand <b id="run-before">24,144</b></div>
+            <div><span id="before-label">Full file</span> <b id="run-before">115,749</b></div>
             <div class="track"><i></i></div>
-            <div>Rust patch <b id="run-after">2,635</b></div>
+            <div><span id="after-label">Focused</span> <b id="run-after">38,297</b></div>
             <div class="track fast"><i></i></div>
           </div>
           <div class="readout">
-            <div><b id="saved">21,509</b> tokens saved</div>
+            <div><b id="saved">77,452</b> tokens saved</div>
             <button id="replay-button" hidden>▶ Replay savings</button>
           </div>
         </div>
-        <p id="run-note" aria-live="polite">DeepSeek Flash · 4 pairs · 2 patches recovered offline. Includes cached input. Playback uses recorded counts, not live requests.</p>
+        <p id="run-note" aria-live="polite">DeepSeek Flash · 21 pairs · Failures included. Includes cached input. Playback uses recorded counts, not live requests.</p>
       </section>
       <section class="wrap results" id="benchmarks">
         <section class="rust-board" aria-labelledby="rust-title">
           <div class="eyebrow"><i></i>01 / Benchmarks · Freehand 0.1.6</div>
-          <h2 id="rust-title">Six fixes. Two workflows.</h2>
-          <p>Same model, same starting file, two workflows. We compared ordinary Hyperhand (<code>-p</code>) with <code>hyperhand rust</code> across the entire session. Each model ran different tasks, so compare within each table.</p>
+          <h2 id="rust-title">More passing repairs.</h2>
+          <p>The same model got the same task and starting file. Both versions made one call. Hyperhand now sends the named functions with supporting context when possible. Pass counts show focused results first, then full file.</p>
           <div class="metric-switch" role="group" aria-label="Compare session metrics" hidden>
             <button aria-pressed="true">All tokens</button><button aria-pressed="false">Excluding cache</button><button aria-pressed="false">Output tokens</button><button aria-pressed="false">Model calls</button><button aria-pressed="false">Tool calls</button>
           </div>
-          <p id="metric-note" aria-live="polite">Input plus output across all turns. Cached input counts once. Longer bars mean a larger reduction.</p>
-          <article class="score">
-            <div class="score-heading"><h3>DeepSeek Flash</h3><span>Thinking off · 4 pairs</span><b>40/40 checks per workflow</b></div>
-            <table aria-label="DeepSeek Flash · All tokens">
-              <thead><tr><th scope="col">Rust task</th><th scope="col">Ordinary</th><th scope="col">Rust patch</th><th scope="col">Reduction</th></tr></thead>
+          <p id="metric-note" aria-live="polite">Input plus output across all turns. Cached input counts once. Lower counts are highlighted: blue for Hyperhand, gray for the comparison.</p>
+          <p class="table-key">Italic dollar amounts estimate the cost of all attempts in each row, even when you switch metrics. Example rates per million: $1 input, $0.10 cached, $5 output. <a href="#cost">Change rates ↓</a></p>
+          <article class="score scale-score">
+            <div class="score-heading"><h3>DeepSeek Flash · Focus</h3><span>7 tasks × 3 runs</span><b>13/21 → 18/21 passed</b></div>
+            <div class="score-scroll" tabindex="0" role="region" aria-label="Scroll benchmark columns">
+            <table aria-label="DeepSeek Flash · Focus · All tokens">
+              <thead><tr><th scope="col">Benchmark</th><th scope="col">Focused</th><th scope="col">Full file</th><th scope="col">Reduction</th><th scope="col">Passed</th></tr></thead>
               <tbody>
-              <tr data-base="4135,1703,435,3,2" data-patch="711,711,169,1,0">
-                <th scope="row">Stock allocation</th><td>4,135</td><td>711</td>
-                <td><span>82.8%</span><div aria-hidden="true"><i style="width:82.8%"></i></div></td>
+              <tr data-base="12364,12364,1329,3,0" data-patch="5753,5753,695,3,0" data-task="Billing">
+                <th scope="row">Billing<small>Tiered pricing &amp; invoices</small></th>
+                <td class="winner"><span>5,753</span><small>$0.008533</small></td>
+                <td><span>12,364</span><small>$0.017680</small></td>
+                <td>53.5%</td><td>3/3<small>vs 3/3</small></td>
               </tr>
-              <tr data-base="7935,3071,865,4,3" data-patch="540,540,20,1,0">
-                <th scope="row">Recent keys</th><td>7,935</td><td>540</td>
-                <td><span>93.2%</span><div aria-hidden="true"><i style="width:93.2%"></i></div></td>
+              <tr data-base="12054,12054,488,3,0" data-patch="4687,4687,490,3,0" data-task="Rail travel">
+                <th scope="row">Rail travel<small>Timetables &amp; discounts</small></th>
+                <td class="winner"><span>4,687</span><small>$0.006647</small></td>
+                <td><span>12,054</span><small>$0.014006</small></td>
+                <td>61.1%</td><td>3/3<small>vs 3/3</small></td>
               </tr>
-              <tr data-base="8555,3307,607,4,3" data-patch="857,857,352,1,0">
-                <th scope="row">Path cleanup</th><td>8,555</td><td>857</td>
-                <td><span>90.0%</span><div aria-hidden="true"><i style="width:90.0%"></i></div></td>
+              <tr data-base="16984,16984,729,3,0" data-patch="4907,4907,461,3,0" data-task="Warehouse">
+                <th scope="row">Warehouse<small>Inventory &amp; expiry</small></th>
+                <td class="winner"><span>4,907</span><small>$0.006751</small></td>
+                <td><span>16,984</span><small>$0.019900</small></td>
+                <td>71.1%</td><td>3/3<small>vs 2/3</small></td>
               </tr>
-              <tr data-base="3519,1599,228,3,2" data-patch="527,527,61,1,0">
-                <th scope="row">Byte runs</th><td>3,519</td><td>527</td>
-                <td><span>85.0%</span><div aria-hidden="true"><i style="width:85.0%"></i></div></td>
+              <tr data-base="13666,13666,417,3,0" data-patch="4915,4915,376,3,0" data-task="Bookstore">
+                <th scope="row">Bookstore<small>Shipping &amp; pagination</small></th>
+                <td class="winner"><span>4,915</span><small>$0.006419</small></td>
+                <td><span>13,666</span><small>$0.015334</small></td>
+                <td>64.0%</td><td>3/3<small>vs 3/3</small></td>
+              </tr>
+              <tr data-base="24615,24615,896,3,0" data-patch="7381,7381,1699,3,0" data-task="Calendar">
+                <th scope="row">Calendar<small>ISO dates · intl</small></th>
+                <td class="winner"><span>7,381</span><small>$0.014177</small></td>
+                <td><span>24,615</span><small>$0.028199</small></td>
+                <td>70.0%</td><td>2/3<small>vs 0/3</small></td>
+              </tr>
+              <tr data-base="16460,16460,544,3,0" data-patch="2716,2716,319,3,0" data-task="Easing">
+                <th scope="row">Easing<small>Animation curves · emath</small></th>
+                <td class="winner"><span>2,716</span><small>$0.003992</small></td>
+                <td><span>16,460</span><small>$0.018636</small></td>
+                <td>83.5%</td><td>3/3<small>vs 2/3</small></td>
+              </tr>
+              <tr data-base="19606,19606,642,3,0" data-patch="7938,7938,675,3,0" data-task="Unicode">
+                <th scope="row">Unicode<small>Letter case · inflections</small></th>
+                <td class="winner"><span>7,938</span><small>$0.010638</small></td>
+                <td><span>19,606</span><small>$0.022174</small></td>
+                <td>59.5%</td><td>1/3<small>vs 0/3</small></td>
               </tr>
               </tbody>
               <tfoot>
-              <tr class="sum" data-base="24144,9680,2135,14,10" data-patch="2635,2635,602,4,0">
-                <th scope="row">Total</th><td>24,144</td><td>2,635</td>
-                <td><span>89.1%</span><div aria-hidden="true"><i style="width:89.1%"></i></div></td>
+              <tr class="sum" data-base="115749,115749,5045,21,0" data-patch="38297,38297,4715,21,0" data-task="Total">
+                <th scope="row">Total<small>7 tasks · 21 pairs</small></th>
+                <td class="winner"><span>38,297</span><small>$0.057157</small></td>
+                <td><span>115,749</span><small>$0.135929</small></td>
+                <td>66.9%</td><td>18/21<small>vs 13/21</small></td>
               </tr>
               </tfoot>
             </table>
+            </div>
+            <p>Three attempts per task, failures included. The focused workflow missed one ISO week-year and two Unicode title-case repairs. These were development tasks, not a blind test. <a href="https://github.com/TheAbsoluteInterface/freehand-hyperneuralese/tree/main/bench/scale">Method &amp; counters ↗</a></p>
+          </article>
+          <div class="stream-panel">
+            <div><div class="eyebrow">Streaming CSV / Local replay</div><h3>One million rows.</h3>
+            <p>Hyperhand sent column names and the task, then calculated locally. The streaming planner used <strong>499 tokens</strong> vs 501 before. All 7,907 groups matched the Rust reference.</p></div>
+            <div><b>96.4%</b><strong>less peak memory</strong><p>910.6 → 32.6 MiB · one replay</p><a class="cost-link" href="#cost">Estimate full-session costs ↓</a></div>
+          </div>
+          <h2>Earlier one-call trials</h2>
+          <p>Ordinary chat vs the Rust patch workflow. Different tasks per model, not a provider ranking. Use the metric buttons above to compare within each table.</p>
+          <article class="score">
+            <div class="score-heading"><h3>DeepSeek Flash</h3><span>Thinking off · 4 pairs</span><b>40/40 checks per workflow</b></div>
+            <div class="score-scroll" tabindex="0" role="region" aria-label="Scroll benchmark columns">
+            <table aria-label="DeepSeek Flash · All tokens">
+              <thead><tr><th scope="col">Benchmark</th><th scope="col">Rust patch</th><th scope="col">Ordinary</th><th scope="col">Reduction</th></tr></thead>
+              <tbody>
+              <tr data-base="4135,1703,435,3,2" data-patch="711,711,169,1,0" data-task="Stock allocation">
+                <th scope="row">Stock allocation<small>Inventory management</small></th>
+                <td class="winner"><span>711</span><small>$0.001387</small></td>
+                <td><span>4,135</span><small>$0.003686</small></td>
+                <td>82.8%</td>
+              </tr>
+              <tr data-base="7935,3071,865,4,3" data-patch="540,540,20,1,0" data-task="Recent keys">
+                <th scope="row">Recent keys<small>Key tracking</small></th>
+                <td class="winner"><span>540</span><small>$0.000620</small></td>
+                <td><span>7,935</span><small>$0.007017</small></td>
+                <td>93.2%</td>
+              </tr>
+              <tr data-base="8555,3307,607,4,3" data-patch="857,857,352,1,0" data-task="Path cleanup">
+                <th scope="row">Path cleanup<small>Path normalization</small></th>
+                <td class="winner"><span>857</span><small>$0.002265</small></td>
+                <td><span>8,555</span><small>$0.006260</small></td>
+                <td>90.0%</td>
+              </tr>
+              <tr data-base="3519,1599,228,3,2" data-patch="527,527,61,1,0" data-task="Byte runs">
+                <th scope="row">Byte runs<small>Run-length encoding</small></th>
+                <td class="winner"><span>527</span><small>$0.000771</small></td>
+                <td><span>3,519</span><small>$0.002703</small></td>
+                <td>85.0%</td>
+              </tr>
+              </tbody>
+              <tfoot>
+              <tr class="sum" data-base="24144,9680,2135,14,10" data-patch="2635,2635,602,4,0" data-task="Total">
+                <th scope="row">Total<small>4 paired tasks</small></th>
+                <td class="winner"><span>2,635</span><small>$0.005043</small></td>
+                <td><span>24,144</span><small>$0.019666</small></td>
+                <td>89.1%</td>
+              </tr>
+              </tfoot>
+            </table>
+            </div>
             <p>Two patches applied live. Path cleanup and byte runs needed a parser fix and offline replay of the original replies. No new model calls. <a href="https://github.com/TheAbsoluteInterface/freehand-hyperneuralese/tree/main/bench/rust/deepseek/">Protocol &amp; data ↗</a></p>
           </article>
           <article class="score">
             <div class="score-heading"><h3>gpt-6.3-astra</h3><span>Low effort · 2 pairs</span><b>22/22 checks per workflow</b></div>
+            <div class="score-scroll" tabindex="0" role="region" aria-label="Scroll benchmark columns">
             <table aria-label="gpt-6.3-astra · All tokens">
-              <thead><tr><th scope="col">Rust task</th><th scope="col">Ordinary</th><th scope="col">Rust patch</th><th scope="col">Reduction</th></tr></thead>
+              <thead><tr><th scope="col">Benchmark</th><th scope="col">Rust patch</th><th scope="col">Ordinary</th><th scope="col">Reduction</th></tr></thead>
               <tbody>
-              <tr data-base="2052,2052,217,2,1" data-patch="670,670,58,1,0">
-                <th scope="row">Interval merging</th><td>2,052</td><td>670</td>
-                <td><span>67.3%</span><div aria-hidden="true"><i style="width:67.3%"></i></div></td>
+              <tr data-base="2052,2052,217,2,1" data-patch="670,670,58,1,0" data-task="Interval merging">
+                <th scope="row">Interval merging<small>Inclusive ranges</small></th>
+                <td class="winner"><span>670</span><small>$0.000902</small></td>
+                <td><span>2,052</span><small>$0.002920</small></td>
+                <td>67.3%</td>
               </tr>
-              <tr data-base="2154,2154,253,2,1" data-patch="681,681,57,1,0">
-                <th scope="row">Escaped records</th><td>2,154</td><td>681</td>
-                <td><span>68.4%</span><div aria-hidden="true"><i style="width:68.4%"></i></div></td>
+              <tr data-base="2154,2154,253,2,1" data-patch="681,681,57,1,0" data-task="Escaped records">
+                <th scope="row">Escaped records<small>Record parsing</small></th>
+                <td class="winner"><span>681</span><small>$0.000909</small></td>
+                <td><span>2,154</span><small>$0.003166</small></td>
+                <td>68.4%</td>
               </tr>
               </tbody>
               <tfoot>
-              <tr class="sum" data-base="4206,4206,470,4,2" data-patch="1351,1351,115,2,0">
-                <th scope="row">Total</th><td>4,206</td><td>1,351</td>
-                <td><span>67.9%</span><div aria-hidden="true"><i style="width:67.9%"></i></div></td>
+              <tr class="sum" data-base="4206,4206,470,4,2" data-patch="1351,1351,115,2,0" data-task="Total">
+                <th scope="row">Total<small>2 paired tasks</small></th>
+                <td class="winner"><span>1,351</span><small>$0.001811</small></td>
+                <td><span>4,206</span><small>$0.006086</small></td>
+                <td>67.9%</td>
               </tr>
               </tfoot>
             </table>
+            </div>
             <p>Both patches applied live. The ordinary sessions included extra Rust toolchain diagnostics, which increased their token counts. <a href="https://github.com/TheAbsoluteInterface/freehand-hyperneuralese/tree/main/bench/rust/">Protocol &amp; data ↗</a></p>
           </article>
           <a class="textlink" href="https://github.com/TheAbsoluteInterface/freehand-hyperneuralese/blob/main/bench/rust/README.md">Try a Rust patch and verify it locally ↗</a>
         </section>
         <section id="review" class="review-demo" aria-labelledby="demo-title">
           <div>
-            <div class="eyebrow"><i></i>New / Rust review mode</div>
+            <div class="eyebrow"><i></i>New / Just ask</div>
             <h2 id="demo-title">See the diff. <br />Skip the rerun.</h2>
-            <p>Run <code>hyperhand rust</code> with <code>--review</code>. Type <code>yes</code> to write the exact patch on screen, or press Enter to cancel. Neither choice sends another request.</p>
+            <p>Launch <code>hyperhand</code> in a trusted project. Ask for a fix in chat, choose <strong>One call</strong>, then review the diff. Apply or keep the original without another request. Choose normal chat for follow-ups.</p>
             <a href="#install" class="textlink">Install or upgrade ↗</a>
           </div>
           <div class="demo-terminal">
             <div><span>● ● ●</span> &nbsp; Local demo / no file access</div>
-            <pre><code><b>$</b> hyperhand rust src/lib.rs \
-  "Allow runs of 255 bytes" --review
+            <pre><code><b>$</b> hyperhand
+<b>›</b> Fix byte_runs in src/lib.rs. Allow runs of 255 bytes.
 
 <em>@@ byte_runs · lib.rs @@</em>
 <del>- while i &lt; input.len() &amp;&amp; input[i] == b &amp;&amp; n &lt; 254 {</del>
@@ -211,12 +300,12 @@
           </div>
         </section>
         <div id="cost" class="cost-panel">
-          <div class="eyebrow"><i></i>02 / Pricing · 26 sessions</div>
+          <div class="eyebrow"><i></i>02 / Pricing · 72 sessions</div>
           <div class="section-title">
             <h2>Full-session AI costs</h2>
             <a href="https://github.com/TheAbsoluteInterface/freehand-hyperneuralese/blob/main/bench/v2/sessions.jsonl">Table &amp; Python counters <svg class="small"><use href="#arrow" /></svg></a>
           </div>
-          <p>Enter your rates to estimate cost per verified task, including every turn. Each comparison uses the same rates for both workflows. Two Rust results required offline replay.</p>
+          <p>Enter your rates to estimate cost per verified task, including every turn and failed attempts. Total cost is divided by each workflow’s own number of verified successes. Each comparison uses the same rates for both workflows. Two Rust results required offline replay.</p>
           <div class="pricing" hidden>
             <div><h3>Try your rates</h3><small>USD per million tokens</small></div>
             <label>Input<input type="number" min="0" max="100000" step="any" value="1" required /></label>
@@ -225,6 +314,20 @@
             <button type="button">Reset</button>
           </div>
           <div class="cost-grid" aria-live="polite" aria-atomic="true">
+            <article data-before="110704,0,5045" data-after="33582,0,4715" data-passed="18" data-before-passed="13">
+              <h3>Focused Rust · DeepSeek Flash</h3>
+              <strong>69.6% lower</strong>
+              <div class="cost-amount"><span>$0.010456</span> → <b>$0.003175</b></div>
+              <p>Full file vs focused. Both sides made 21 attempts. Costs include the eight failed full-file attempts and three failed focused attempts.</p>
+              <small>13 → 18 verified · 115,749 → 38,297 tokens</small>
+            </article>
+            <article data-before="3688,13824,3121" data-after="914,0,81" data-passed="2">
+              <h3>Large CSVs · DeepSeek Flash</h3>
+              <strong>93.6% lower</strong>
+              <div class="cost-amount"><span>$0.010338</span> → <b>$0.000660</b></div>
+              <p>Ordinary chat vs streaming planner on 250,000 and 1,000,000 rows. All 9,910 groups matched. The prior planner already used just 999 tokens.</p>
+              <small>2 pairs · 20,633 → 995 tokens · 95.2% fewer</small>
+            </article>
             <article data-before="7545,14464,2135" data-after="2033,0,602" data-passed="4">
               <h3>Rust · DeepSeek Flash</h3>
               <strong>74.4% lower</strong>
@@ -255,7 +358,7 @@
             </article>
           </div>
 
-          <p class="note">Example rates: $1 input, $0.10 cached input, $5 output per million tokens. Not provider prices, an invoice or subscription savings. Rust: Freehand 0.1.6. Tables and Python: gpt-6.3-astra on Freehand 0.1.5. Small samples; actual costs vary. <a href="#benchmarks">Rust counters ↑</a> <a href="https://github.com/TheAbsoluteInterface/freehand-hyperneuralese#full-session-ai-costs">Method and commands ↗</a></p>
+          <p class="note">Example rates: $1 input, $0.10 cached input, $5 output per million tokens. Not provider prices, an invoice or subscription savings. Rust: Freehand 0.1.6. Large CSVs: DeepSeek Flash on Freehand 0.1.6. Earlier tables and Python: gpt-6.3-astra on Freehand 0.1.5. Small samples; actual costs vary. <a href="#benchmarks">Rust counters ↑</a> <a href="https://github.com/TheAbsoluteInterface/freehand-hyperneuralese#full-session-ai-costs">Method and commands ↗</a></p>
         </div>
         <div class="section-title">
           <h2>Local benchmark records</h2>
@@ -407,11 +510,11 @@ python3 install.py</code></pre>
         <div class="questions">
           <details>
             <summary>What does Rust review mode send?</summary>
-            <p>The entire selected Rust source (up to 32 KiB), task and normal Freehand context go to your configured provider. Check for secrets first. Use <code>--review</code> in an interactive terminal, without <code>--json</code> or <code>--apply</code>. Hyperhand checks edits and detects changed source before writing, but it does not compile or run the result. Review carefully and test in a trusted workspace.</p>
+            <p>Rust context (up to the entire selected file, 32 KiB), your task and normal Freehand context go to your configured provider. Check for secrets first. Use <code>--review</code> in an interactive terminal, without <code>--json</code> or <code>--apply</code>. Hyperhand checks edits and detects changed source before writing, but it does not compile or run the result. Review carefully and test in a trusted workspace.</p>
           </details>
           <details>
             <summary>How do I use one-call tables?</summary>
-            <p>Run <code>hyperhand table sales.csv totals.json "Group by store, sum qty times price as revenue, round once to cents half-up"</code>. Use a new output path. The model sees the task and column names plus standard Freehand context. Hyperhand checks the arithmetic locally; review the plan to confirm it matches your intent.</p>
+            <p>In chat, ask <code>Group sales.csv by store, sum qty times price as revenue, round once to cents half-up and save to totals.json</code>. Use a new output path. The model sees the task and column names plus standard Freehand context. Hyperhand checks the arithmetic locally; review the plan to confirm it matches your intent.</p>
           </details>
           <details>
             <summary>What changes when I launch Hyper mode?</summary>

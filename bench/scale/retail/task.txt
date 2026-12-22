@@ -1,0 +1,1 @@
+Group retail.csv by branch. Save to result.csv with headers branch,orders,units,gross in this order, sorted by branch. orders is row count, units is the integer sum of items, gross is the sum of items times price rounded only after summing to two decimals half-up. No other outputs. A separate runner checks all values.

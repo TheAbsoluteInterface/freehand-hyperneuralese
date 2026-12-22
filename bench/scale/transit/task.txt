@@ -1,0 +1,1 @@
+Fix src/lib.rs in plan_direct, passenger_discount_percent and filter_journeys_by_window. Accept departures exactly at the threshold, rank by earliest arrival then cheapest fare. The senior discount begins at age 60, not later. Require journeys to fit entirely inside the inclusive time window. Preserve APIs and other behavior. Only change this file. A separate runner will test it.

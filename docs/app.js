@@ -332,12 +332,21 @@ const pricing = document.querySelector('.pricing');
 const rates = Array.from(pricing.querySelectorAll('input'));
 function reprice() {
   const valid = rates.every(input => input.validity.valid);
+  const price = counts => counts.reduce((sum, n, i) =>
+    sum + Number(n) * rates[i].valueAsNumber, 0) / 1e6;
+  const usd = n => !valid ? '—' : (n && n < 0.000001 ? '<$0.000001' : '$' + n.toFixed(6));
+  // Table costs show all attempts, while the cards divide by verified successes.
+  for (const row of document.querySelectorAll('.score tr[data-base]')) {
+    for (const [index, key] of [[1, 'patch'], [2, 'base']]) {
+      const [total, uncached, output] = row.dataset[key].split(',').map(Number);
+      row.cells[index].querySelector('small').textContent =
+        usd(price([uncached - output, total - uncached, output]));
+    }
+  }
   for (const card of document.querySelectorAll('.cost-grid article')) {
-    const cost = key => card.dataset[key].split(',').reduce((sum, n, i) =>
-      sum + Number(n) * rates[i].valueAsNumber, 0) / (1e6 * Number(card.dataset.passed));
-    const before = cost('before'), after = cost('after');
+    const before = price(card.dataset.before.split(',')) / Number(card.dataset.beforePassed || card.dataset.passed);
+    const after = price(card.dataset.after.split(',')) / Number(card.dataset.passed);
     const change = before ? (after / before - 1) * 100 : 0;
-    const usd = n => !valid ? '—' : (n && n < 0.000001 ? '<$0.000001' : '$' + n.toFixed(6));
     card.querySelector('strong').textContent = !valid ? 'Check rates' : !before ? 'No baseline' :
       Math.abs(change) < 0.05 ? 'No change' : Math.abs(change).toFixed(1) + (change < 0 ? '% lower' : '% higher');
     card.querySelector('span').textContent = usd(before);
@@ -371,11 +380,12 @@ metrics.forEach((button, index) => {
       for (const row of table.querySelectorAll('tr[data-base]')) {
         const a = Number(row.dataset.base.split(',')[index]);
         const b = Number(row.dataset.patch.split(',')[index]);
-        const savings = (100 * (1 - b / a)).toFixed(1) + '%';
-        row.cells[1].textContent = a.toLocaleString('en-US');
-        row.cells[2].textContent = b.toLocaleString('en-US');
-        row.querySelector('span').textContent = savings;
-        row.querySelector('i').style.width = savings;
+        const savings = a ? (100 * (1 - b / a)).toFixed(1) + '%' : '—';
+        row.cells[1].querySelector('span').textContent = b.toLocaleString('en-US');
+        row.cells[2].querySelector('span').textContent = a.toLocaleString('en-US');
+        row.cells[1].classList.toggle('winner', b < a);
+        row.cells[2].classList.toggle('winner', a < b);
+        row.cells[3].textContent = savings;
       }
     }
     $('#metric-note').textContent = explanations[index];
@@ -389,11 +399,12 @@ const playback = [];
 for (const card of document.querySelectorAll('.score')) {
   const model = card.querySelector('h3').textContent;
   for (const row of [card.querySelector('.sum'), ...card.querySelectorAll('tbody tr')]) {
-    const task = row.cells[0].textContent;
+    const task = row.dataset.task || row.cells[0].textContent;
     const label = task === 'Total' ? `All ${card.querySelectorAll('tbody tr').length} tasks` : task;
     const entry = {
       before: Number(row.dataset.base.split(',')[0]),
       after: Number(row.dataset.patch.split(',')[0]),
+      headings: [2, 1].map(i => card.querySelector('thead tr').cells[i].textContent),
       label: `${model} · ${label}`,
       caveat: card.querySelector('p').firstChild.textContent.trim()
     };
@@ -404,7 +415,9 @@ for (const entry of playback) picker.add(new Option(entry.label));
 let replayFrame;
 function replay(animate) {
   cancelAnimationFrame(replayFrame);
-  const {before, after, label, caveat} = playback[picker.selectedIndex];
+  const {before, after, label, caveat, headings} = playback[picker.selectedIndex];
+  $('#before-label').textContent = headings[0];
+  $('#after-label').textContent = headings[1];
   const difference = before - after;
   const format = n => n.toLocaleString('en-US');
   $('#run-before').textContent = format(before);

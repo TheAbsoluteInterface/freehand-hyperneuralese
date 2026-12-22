@@ -1,0 +1,1 @@
+Fix to_kebab_case, to_title_case and to_constant_case in src/lib.rs. Convert separated words and camelCase consistently: kebab-case uses lowercase with hyphens, Title Case capitalizes each word separated by spaces, and CONSTANT_CASE uses uppercase with underscores. Preserve Unicode handling, APIs and unrelated behavior. An independent runner will test the result.

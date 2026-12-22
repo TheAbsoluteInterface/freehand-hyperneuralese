@@ -2,7 +2,7 @@
 
 Start with `rg -i "keyword" MAP.md`. Open the linked card for symbol names and line anchors, then read only the relevant source. Cards are a snapshot, not startup instructions. Use symbol names if lines have shifted. No private profiles, build outputs, binary assets or font files included.
 
-Rust: `adapter/rust_patch.py` → `adapter/table_plan.py:request` → `bench/rust/check.rs`. Runtime: `resources/runner.py` → `adapter/launch.py`. Installation: `install.py`. Site: `docs/index.html` + `docs/app.js`.
+Chat: `adapter/concentrate.py` → Rust: `adapter/rust_patch.py` → `adapter/table_plan.py:request` → `bench/rust/check.rs`. Runtime: `resources/runner.py` → `adapter/launch.py`. Installation: `install.py`. Site: `docs/index.html` + `docs/app.js`.
 
 
 ## .github
@@ -15,6 +15,8 @@ Rust: `adapter/rust_patch.py` → `adapter/table_plan.py:request` → `bench/rus
 - [`README.md`](README.md) — Project README introducing Freehand Hyper Neuralese and banner image.
 
 ## adapter
+
+- [`adapter/concentrate.py`](file-guide/adapter/concentrate.py.md) — Plain-language routing, isolated planning and review.
 
 - [`adapter/axis_hands.py`](file-guide/adapter/axis_hands.py.md) — Five alternate static ASCII hand silhouettes sharing Axis 04 fingertip.
 - [`adapter/axis_spin.py`](file-guide/adapter/axis_spin.py.md) — Axis 04 globe and tilted orbit animation preview frames.
@@ -38,6 +40,8 @@ Rust: `adapter/rust_patch.py` → `adapter/table_plan.py:request` → `bench/rus
 - [`assets/render.py`](file-guide/assets/render.py.md) — Optional Pillow script regenerating README animation loop without fonts or profiles.
 
 ## bench
+
+- [Scale benchmarks](bench/scale/README.md) — Seven Rust fixtures (`task.txt`, `hidden.rs`), public module preparation (`prepare.sh`), CSV generator and integer oracle (`rows.rs`), release counts (`sessions.csv`) and tuning log (`development.csv`).
 
 - [`bench/fixtures/billing/project/README.md`](bench/fixtures/billing/project/README.md) — Billing fixture README documenting calendar-based charge inputs and integer cents.
 - [`bench/fixtures/billing/project/billing/__init__.py`](file-guide/bench/fixtures/billing/project/billing/__init__.py.md) — Billing package exports charge and periods for integer-cent subscription calculations.
@@ -95,6 +99,8 @@ Rust: `adapter/rust_patch.py` → `adapter/table_plan.py:request` → `bench/rus
 
 ## docs
 
+- [`docs/scale.png`](docs/scale.png) — Full-file vs focused Rust chart for the GitHub overview.
+
 - [`docs/app.js`](file-guide/docs/app.js.md) — Browser page interaction, hand rendering, tick sync, and pricing controls.
 - [`docs/credits.txt`](file-guide/docs/credits.txt.md) — Sources and attribution for website artwork and fonts.
 - [`docs/geometry.js`](file-guide/docs/geometry.js.md) — Natural Earth land dot rows and night grip geometry data.
@@ -130,6 +136,8 @@ Rust: `adapter/rust_patch.py` → `adapter/table_plan.py:request` → `bench/rus
 - [`resources/runner.py`](file-guide/resources/runner.py.md) — Stable dispatch runner selecting valid active release under shared invocation lock.
 
 ## tests
+
+- [`tests/test_concentrate.py`](file-guide/tests/test_concentrate.py.md) — Natural chat routing and consent tests.
 
 - [`tests/README.md`](tests/README.md) — Isolated installation and upgrade test documentation including Docker recommendation.
 - [`tests/compose.yaml`](file-guide/tests/compose.yaml.md) — Isolated container service definitions for installer checks.

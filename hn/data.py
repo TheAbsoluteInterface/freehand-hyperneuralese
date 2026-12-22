@@ -1,6 +1,7 @@
 """Strict local tables. No expression language, inferred join or float conversion."""
 import csv
 import json
+from hashlib import sha256
 import re
 from collections import defaultdict
 from decimal import Decimal, Inexact, ROUND_HALF_EVEN, ROUND_HALF_UP, localcontext
@@ -14,15 +15,32 @@ def unique(pairs):
     return result
 
 
+def digest(path):
+    h = sha256()
+    with Path(path).open('rb') as stream:
+        for chunk in iter(lambda: stream.read(262144), b''):
+            h.update(chunk)
+    return h.digest()
+
+
 def read(path):
+    return list(records(path))
+
+
+def records(path):
+    """Yield validated rows; for CSV hold only the header and current row."""
     path = Path(path)
     with path.open(encoding='utf-8-sig', newline='') as f:
         if path.suffix.lower() == '.csv':
             reader = csv.reader(f, strict=True)
             names = next(reader, [])
-            if not all(names) or len(names) != len(set(names)):
+            if not names or not all(names) or len(names) != len(set(names)):
                 raise ValueError('invalid CSV header')
-            rows = [dict(zip(names, row, strict=True)) for row in reader]
+            for row in reader:
+                yield dict(zip(names, row, strict=True))
+            if reader.line_num == 1:
+                raise ValueError('expected nonempty table')
+            return
         elif path.suffix.lower() == '.json':
             rows = json.load(f, object_pairs_hook=unique, parse_float=Decimal,
                              parse_constant=Decimal)
@@ -36,7 +54,7 @@ def read(path):
         for value in row.values():
             if isinstance(value, (list, dict)) or isinstance(value, Decimal) and not value.is_finite():
                 raise ValueError(f'unsupported value at record {i}')
-    return rows
+        yield row
 
 
 def index(rows, key):
@@ -89,20 +107,33 @@ def group(rows, key, sums, *, places=None, rounding=None, count=None, integers=(
     if (places is None) != (rounding is None) or places is not None and not 0 <= places <= 60:
         raise ValueError('supply both places (0..60) and rounding or neither')
     result = []
+    totals = {}
+    if any(len(fields) not in (1, 2) for fields in sums.values()):
+        raise ValueError('expected column or column product')
     with localcontext() as ctx:
         ctx.prec = 256
-        for k, records in sorted(index(rows, key).items()):
-            out = {key: k}
+        ctx.traps[Inexact] = True
+        for i, row in enumerate(rows, 1):
+            k = row[key]
+            if type(k) not in (str, int) or not str(k).strip():
+                raise ValueError(f'invalid {key} at record {i}')
+            k = str(k)
+            if k not in totals:
+                totals[k] = {key: k}
+                if count:
+                    totals[k][count] = 0
+                totals[k].update(dict.fromkeys(sums, Decimal(0)))
+            out = totals[k]
             if count:
-                out[count] = len(records)
+                out[count] += 1
             for name, fields in sums.items():
-                if len(fields) not in (1, 2):
-                    raise ValueError('expected column or column product')
+                n = number(row[fields[0]])
+                out[name] += n if len(fields) == 1 else n * number(row[fields[1]])
+        for k in sorted(totals):
+            out = totals[k]
+            for name in sums:
                 ctx.traps[Inexact] = True
-                total = Decimal(0)
-                for row in records:
-                    n = number(row[fields[0]])
-                    total += n if len(fields) == 1 else n * number(row[fields[1]])
+                total = out[name]
                 if name in integers:
                     out[name] = int(total.to_integral_exact())
                     continue
@@ -132,11 +163,10 @@ def write(rows, path):
 def verify_group(source, original, path, key, sums, *, places, rounding, count, integers=()):
     """Recompute via rational arithmetic and integer tie-breaking, not Decimal."""
     from fractions import Fraction
-    from hashlib import sha256
 
-    rows = read(source)
+    size = 0
     expected = {}
-    for row in rows:
+    for size, row in enumerate(records(source), 1):
         k = str(row[key])
         values = expected.setdefault(k, {key: k})
         if count:
@@ -175,6 +205,6 @@ def verify_group(source, original, path, key, sums, *, places, rounding, count, 
             values[name] = f'{sign}{n // scale}{suffix}'
         if item != values or any(type(item[f]) is not type(v) for f, v in values.items()):
             raise ValueError(f'verification failed for {k!r}')
-    if sha256(Path(source).read_bytes()).digest() != original:
+    if digest(source) != original:
         raise ValueError('source changed')
-    return {'verified': 'rational recomputation + readback', 'input_rows': len(rows)}
+    return {'verified': 'rational recomputation + readback', 'input_rows': size}

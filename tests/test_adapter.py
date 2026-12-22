@@ -216,7 +216,7 @@ assert not (standard/'auth.json').exists()
         with patch.dict('os.environ'), patch.object(Agent, 'append_note', Agent.append_note), \
                 patch.object(auth, 'Store', auth.Store), patch.object(ui, 'COMMAND_GROUPS', []), \
                 patch.object(ui, 'COMMANDS', {}), patch.object(ui, 'NEEDS_ARG', set()), \
-                patch.multiple(ui.Interactive, command=Mock(), compose=Mock(), print_banner=Mock()), \
+                patch.multiple(ui.Interactive, command=Mock(), compose=Mock(), handle=Mock(), print_banner=Mock()), \
                 patch.multiple(cli, run_print=Mock(), run_interactive=Mock(), cmd_login=Mock(),
                                cmd_logout=Mock(), cmd_update=Mock()):
             status = Agent.status_line

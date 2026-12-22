@@ -1,0 +1,1 @@
+Fix day_of_week, iso_week and japanese_era in src/lib.rs. Weekdays must be ISO Monday=1 through Sunday=7; week-year uses Thursday of this week; modern Japanese era dates begin on the listed dates in year one. Preserve other behaviors and APIs. An independent runner will test the result.

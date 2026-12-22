@@ -2,7 +2,6 @@
 import argparse
 import csv
 from contextlib import redirect_stdout
-from hashlib import sha256
 import io
 import json
 import os
@@ -47,17 +46,22 @@ def prepare(source, target, task):
             or target.suffix not in ('.csv', '.json') or not target.parent.is_dir()
             or target.exists() or target.is_symlink() or not task.strip()):
         raise ValueError('specify an existing input, new output (.csv or .json) and nonempty task')
-    original = sha256(source.read_bytes()).digest()
-    rows = data.read(source)
-    fields = list(rows[0])
+    original = data.digest(source)
+    # Keep validation before billing even for malformed late CSV records.
+    fields = None
+    for row in data.records(source):
+        if fields is None:
+            fields = list(row)
     prompt = (RULES + '\nColumns: ' + json.dumps(fields) + '\nOutput: ' + target.suffix
               + '\nTask: ' + task)
-    return rows, original, prompt
+    return fields, original, prompt
 
 
-def finish(source, target, rows, original, answer):
-    options = parse_plan(answer, rows[0])
-    result = data.group(rows, **options)
+def finish(source, target, fields, original, answer):
+    options = parse_plan(answer, fields)
+    if data.digest(source) != original:
+        raise ValueError('source changed')
+    result = data.group(data.records(source), **options)
     # Publish only verified bytes. link is atomic and refuses existing files, including symlinks.
     with TemporaryDirectory(dir=target.parent) as tmp:
         path = Path(tmp) / ('result' + target.suffix)
@@ -67,7 +71,7 @@ def finish(source, target, rows, original, answer):
     return f'{target}: {len(result)} groups, verified. Plan: {json.dumps(options, separators=(",", ":"))}'
 
 
-def request(cli, prompt, *, low=False):
+def request(cli, prompt, *, low=False, connection=None):
     from freehand.runtime.agent import Agent
     # This process only serves a single planning subcommand. Disable tools and reject even
     # unsolicited bash calls. The original CLI handles sign-in, logs and usage.
@@ -77,7 +81,7 @@ def request(cli, prompt, *, low=False):
         Agent.tools = property(lambda self: [])
         Agent.tool_bash = lambda *args: 'Tools disabled for plans.'
         with redirect_stdout(stream):
-            overrides = {'max_turns': 1}
+            overrides = dict(connection or {}, max_turns=1)
             if low:
                 overrides['reasoning_effort'] = 'low'
             cli.run_print(prompt, Path.cwd(), overrides, as_json=True)
@@ -100,13 +104,13 @@ def main(cli, args):
     opts = parser.parse_args(args)
     events = []
     try:
-        rows, original, prompt = prepare(opts.source, opts.target, opts.task)
+        fields, original, prompt = prepare(opts.source, opts.target, opts.task)
         events = request(cli, prompt)
         result = events[-1]
         if (result['status'] != 'done' or result['usage']['tool_calls']
                 or result['usage']['model_calls'] != 1):
             raise ValueError('planning failed; check sign-in and session log')
-        result['summary'] = finish(opts.source, opts.target, rows, original, result['summary'])
+        result['summary'] = finish(opts.source, opts.target, fields, original, result['summary'])
     except (OSError, ArithmeticError, KeyError, TypeError, ValueError, RecursionError, csv.Error) as e:
         if not events:
             events.append({'type': 'result'})

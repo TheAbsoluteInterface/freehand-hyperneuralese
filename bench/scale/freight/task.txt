@@ -1,0 +1,1 @@
+Group freight.csv by port. Save to result.csv with headers port,loads,units,freight in this order, sorted by port. loads is row count, units is the integer sum of weight, freight is the sum of weight times rate rounded only after summing to two decimals half-even. No other outputs. A separate runner checks all values.

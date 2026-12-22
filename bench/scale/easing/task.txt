@@ -1,0 +1,1 @@
+Fix quadratic_out, cubic_in and sin_in in src/lib.rs. Restore standard quadratic ease-out, cubic ease-in and sinusoidal ease-in on [0,1]. Both endpoints and intermediate values must match the mathematical curves. Preserve other behaviors and APIs. An independent runner will test the result.

@@ -1,0 +1,1 @@
+Fix src/lib.rs in shipping_cost, cheapest_eligible and page_ids. Shipping is free at or above the threshold, otherwise the base includes the first book. Ties in delivered price and unit price favor the lowest listing ID. Pagination starts at page one. Preserve APIs and all other behavior. Only change this file. A separate runner will test it.

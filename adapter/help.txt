@@ -1,4 +1,5 @@
 Hyper Neuralese · v2 preview   ≧ ω ≦
+Just ask: Fix the bug in src/lib.rs · Group sales.csv by store, sum price and save to totals.json · Fix failing Python tests in src
 Chat normally. Compact v1.1 defaults are on. Clear grouped CSV/JSON tasks get the local v2 verification hint automatically.
 /hn                         show this help locally
 /hyper-neuralese            repeat compact defaults for this turn

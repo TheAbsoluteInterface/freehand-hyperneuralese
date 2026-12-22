@@ -1,4 +1,4 @@
-# Freehand Hyper Neuralese
+# Hyperhand · Freehand Hyper Neuralese
 
 <img align="right" src="assets/night.gif" width="212" alt="Night 01: a jointed dot-art hand holds a rotating turquoise globe with a violet orbit and gold satellite">
 
@@ -6,15 +6,29 @@
 
 [Interactive benchmarks](https://theabsoluteinterface.github.io/freehand-hyperneuralese/#benchmarks) · [Full-session cost calculator](https://theabsoluteinterface.github.io/freehand-hyperneuralese/#cost) · [Install](#install) · [Commands](#commands) · [Uninstall](#uninstall) · [♥ Sponsor](https://github.com/sponsors/TheAbsoluteInterface)
 
-**One model call per Rust repair.** In six paired trials, the Rust workflow used **89.1% fewer tokens on DeepSeek Flash** and **67.9% fewer on gpt-6.3-astra**. Different tasks per model; these are workflow savings, not a model ranking.
+**66.9% fewer tokens, more passing repairs.** In 21 paired DeepSeek Flash attempts, focused Rust repairs used **38,297** tokens vs **115,749** with the previous full-file planner. Both made one call per attempt. **18/21 passed** independent checks, up from **13/21**. Failures included.
 
 <br clear="right">
 
-[![Full-session tokens, ordinary Hyperhand vs Rust patch: DeepSeek Flash 24,144 → 2,635; gpt-6.3-astra 4,206 → 1,351](docs/rust-benchmarks.svg)](https://theabsoluteinterface.github.io/freehand-hyperneuralese/#benchmarks)
+[![Focused Rust repairs: 66.9% fewer tokens and 18 vs 13 passes in 21 paired attempts](docs/scale.png)](https://theabsoluteinterface.github.io/freehand-hyperneuralese/#benchmarks)
 
-**New · Review once, pay for one call.** Run `hyperhand rust src/lib.rs "Describe the fix" --review`. Type `yes` to write the patch you just saw or press Enter to cancel. [Try the local demo](https://theabsoluteinterface.github.io/freehand-hyperneuralese/#review) · [Replay a benchmark](https://theabsoluteinterface.github.io/freehand-hyperneuralese/#replay)
+*DeepSeek Flash · Full-session tokens. Italics show estimated total USD for each row at $1 input, $0.10 cached input and $5 output per million tokens, not provider prices. Passes show focused vs full file. [Change the rates](https://theabsoluteinterface.github.io/freehand-hyperneuralese/#cost).*
+
+**Start `hyperhand` and just ask.** Try “Fix shipping_cost and page_ids in src/lib.rs. Pages start at one.” Choose **One call** for a focused diff. Apply it or keep the original without paying for a second request. [More examples](#just-ask) · [Interactive demo](https://theabsoluteinterface.github.io/freehand-hyperneuralese/#review) · [Replay a benchmark](https://theabsoluteinterface.github.io/freehand-hyperneuralese/#replay)
 
 ## Rust benchmarks
+
+| DeepSeek Flash · three runs per task | Full-file tokens | **Focused tokens** | **Reduction** | Passed, full → focused |
+|:---|---:|---:|---:|---:|
+| Four generated libraries | 55,068 | **20,262** | **63.2%** | 11 → **12** of 12 |
+| Three public modules with seeded faults | 60,681 | **18,035** | **70.3%** | 2 → **6** of 9 |
+| **All attempts** | **115,749** | **38,297** | **66.9%** | 13 → **18** of 21 |
+
+These seven single-file tasks were used during development, not held out. The focused workflow missed one calendar and two Unicode repairs. [Per-task tests, failures and counters](bench/scale/README.md) · [Raw sessions](bench/scale/sessions.csv)
+
+**One million CSV rows, 32.6 MiB peak memory.** Streaming reduced peak memory from 910.6 MiB (−96.4%) on one local replay. DeepSeek Flash used 499 tokens to plan the calculation, versus 501 with the previous planner. All 7,907 groups matched the independent Rust reference.
+
+### Earlier one-call trials against ordinary chat
 
 Same model, source and task in each pair on Freehand 0.1.6. Counts include all turns and cached input once. **Bold numbers** show the one-call `hyperhand rust` workflow against ordinary `hyperhand -p`.
 
@@ -31,6 +45,8 @@ Same model, source and task in each pair on Freehand 0.1.6. Counts include all t
 
 | Cost per verified task | Before | After | Estimated savings | Measured total tokens |
 |---|---:|---:|---:|---:|
+| Focused Rust · DeepSeek Flash · 21 pairs | $0.010456 | **$0.003175** | **69.6%** | 115,749 → 38,297 (−66.9%) |
+| Large CSVs · DeepSeek Flash · 2 pairs | $0.010338 | **$0.000660** | **93.6%** | 20,633 → 995 (−95.2%) |
 | Rust · DeepSeek Flash · 4 pairs | $0.004917 | **$0.001261** | **74.4%** | 24,144 → 2,635 (−89.1%) |
 | Rust · gpt-6.3-astra · 2 pairs | $0.003043 | **$0.000905** | **70.2%** | 4,206 → 1,351 (−67.9%) |
 | Grouped tables · 4 pairs | $0.006542 | $0.000910 | **86.1%** | 17,765 → 3,000 (−83.1%) |
@@ -38,10 +54,11 @@ Same model, source and task in each pair on Freehand 0.1.6. Counts include all t
 
 **Illustrative USD per million tokens: $1 uncached input, $0.10 cached input, $5 output.** These are not quoted model prices, an invoice or a prediction of subscription usage. [Enter your rates](https://theabsoluteinterface.github.io/freehand-hyperneuralese/#cost) · [14 table and Python records](bench/v2/sessions.jsonl) · [Reproduce or reprice](bench/v2/SESSIONS.md).
 
-- **Tables:** `hyperhand -p` vs. the new `hyperhand table` at high effort. One planning call instead of three calls, followed by local calculation, independent arithmetic checks and a local receipt. Two sales and two returns pairs.
+- **Focused Rust and large CSVs:** Full-file vs focused one-call repairs (13 vs 18 passes), then ordinary chat vs streaming planner (2 passes each). Both comparisons used DeepSeek Flash on Freehand 0.1.6. [Scale test methodology](bench/scale/README.md).
+- **Earlier tables:** `hyperhand -p` vs. the `hyperhand table` at high effort. One planning call instead of three calls, followed by local calculation, independent arithmetic checks and a local receipt. Two sales and two returns pairs.
 - **Repairs:** `--effort high` vs. `--effort low`, one pair each for planning, billing and streaming. Both used the same local failure brief. This tests an existing setting, not a change in default reasoning. Only try low effort when you can check the result; harder tasks may need more reasoning or retries.
 
-We counted the full Freehand usage from prompt to final response, including cached context and output across all turns. Costs divide all attempts by verified successes; token counts are totals per arm. The table and Python trials used `gpt-6.3-astra` with Freehand 0.1.5. Rust estimates count the two offline recoveries above. Results vary and don't stack with older trials.
+We counted the full Freehand usage from prompt to final response, including cached context and output across all turns. Costs divide all attempts by verified successes; token counts are totals per arm. The earlier four table and three Python pairs used `gpt-6.3-astra` with Freehand 0.1.5. The earlier four-pair Rust estimate counts two offline recoveries. Results vary and don't stack with older trials.
 
 ## Install
 
@@ -109,6 +126,21 @@ hyperhand dots --night
 ```
 
 Press **1–5** to compare grips, **Space** to pause, **+ / −** to change speed, **R** to reverse or **Q** to exit. Previewing does not change your preset. The welcome screen uses **Night 01** and stops spinning when a conversation starts. For best results use a UTF-8 font with Braille glyphs and a window at least 80 × 26 cells.
+
+## Just ask
+
+Start `hyperhand` once. In a trusted project, type an ordinary request. No second terminal or slash commands needed.
+
+| Say in chat | What happens |
+|---|---|
+| Fix shipping_cost and page_ids in src/lib.rs. Pages start at one. | Focus on the named functions when possible, keeping helpers as context. |
+| Fix the off-by-one in src/lib.rs | Review a one-call Rust diff and decide whether to apply it. |
+| Group sales.csv by store, sum price as total, round cents half-up and save to totals.json | Review the plan, then calculate and verify the new file locally. |
+| Fix failing Python tests in src | Approve local unittest discovery, review the failure brief, then decide whether to share it. |
+| What can Hyperhand do? | Show local examples without a model request. |
+| Show my usage · Start a new chat · Close Hyperhand | Use the native Freehand controls. |
+
+Routing runs locally. For a recognized Rust or table request, choose **One call**, **Normal chat**, or **Cancel**. One call sends your task and Rust context (up to the whole selected file) or table column names with normal Freehand context to the active model in a **separate session**. Choose normal chat if you need conversation history. Esc stops waiting, not billing. The compact mode does not retry an unsuccessful plan in chat. Use relative paths without spaces. Other prompts, commands, and messages sent while busy use ordinary chat. The terminal forms below remain available for scripts.
 
 ## Commands
 

@@ -198,9 +198,12 @@ def configure(spin=False, *, table=False):
 
     def run_interactive(*args, **kwargs):
         if sys.stderr.isatty():
-            print('Hyper Neuralese v2 · /hn for help   ≧ ω ≦', file=sys.stderr)
+            print('Hyperhand · Just ask. Try “What can Hyperhand do?”   ≧ ω ≦', file=sys.stderr)
         return native_interactive(*args, **kwargs)
 
+    if not table:
+        import concentrate
+        concentrate.install(ui, standard_home, fix)
     ui.Interactive.command = command
     ui.Interactive.compose = compose
     cli.run_print = run_print
