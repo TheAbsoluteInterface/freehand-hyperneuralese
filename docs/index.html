@@ -14,10 +14,11 @@
     <meta name="theme-color" content="#090a12" />
     <meta
       property="og:image"
-      content="https://theabsoluteinterface.github.io/freehand-hyperneuralese/preview.png?v=night2"
+      content="https://theabsoluteinterface.github.io/freehand-hyperneuralese/preview.png?v=solar1"
     />
     <link rel="icon" href="mark.svg" />
-    <link rel="preload" as="font" href="fonts/space-grotesk.woff2" type="font/woff2" crossorigin />
+    <link rel="preload" as="font" href="fonts/SolarHiveMono-Regular.woff2" type="font/woff2" crossorigin />
+    <link rel="preload" as="font" href="fonts/SolarHiveMono-Bold.woff2" type="font/woff2" crossorigin />
     <noscript
       ><style>
         .steps .copy,
@@ -26,8 +27,8 @@
         }
       </style></noscript
     >
-    <link rel="stylesheet" href="style.css?v=night2" />
-    <script defer src="app.js?v=night2"></script>
+    <link rel="stylesheet" href="style.css?v=solar1" />
+    <script defer src="app.js?v=solar1"></script>
   </head>
   <body id="overview">
     <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -56,7 +57,7 @@
         >
         <nav id="menu" aria-label="Main">
           <a class="current" href="#benchmarks">Benchmarks</a><a href="#cost">Session costs</a
-          ><a href="#install">Install</a><a href="#review">Demo</a>
+          ><a href="#install">Install</a>
         </nav>
         <div class="actions">
           <a class="donate" href="https://github.com/sponsors/TheAbsoluteInterface"
@@ -244,25 +245,6 @@
             <p>Both patches applied live. The ordinary sessions included extra Rust toolchain diagnostics, which increased their token counts. <a href="https://github.com/TheAbsoluteInterface/freehand-hyperneuralese/tree/main/bench/rust/">Protocol &amp; data ↗</a></p>
           </article>
           <a class="textlink" href="https://github.com/TheAbsoluteInterface/freehand-hyperneuralese/blob/main/bench/rust/README.md">Try a Rust patch and verify it locally ↗</a>
-        </section>
-        <section id="review" class="review-demo" aria-labelledby="demo-title">
-          <div>
-            <div class="eyebrow"><i></i>New / Just ask</div>
-            <h2 id="demo-title">See the diff. <br />Skip the rerun.</h2>
-            <p>Launch <code>hyperhand</code> in a trusted project. Ask for a fix in chat, choose <strong>One call</strong>, then review the diff. Apply or keep the original without another request. Choose normal chat for follow-ups.</p>
-            <a href="#install" class="textlink">Install or upgrade ↗</a>
-          </div>
-          <div class="demo-terminal">
-            <div><span>● ● ●</span> &nbsp; Local demo / no file access</div>
-            <pre><code><b>$</b> hyperhand
-<b>›</b> Fix byte_runs in src/lib.rs. Allow runs of 255 bytes.
-
-<em>@@ byte_runs · lib.rs @@</em>
-<del>- while i &lt; input.len() &amp;&amp; input[i] == b &amp;&amp; n &lt; 254 {</del>
-<ins>+ while i &lt; input.len() &amp;&amp; input[i] == b &amp;&amp; n &lt; 255 {</ins></code></pre>
-            <output id="choice">Apply this patch? Try either choice.</output>
-            <div class="demo-actions" hidden><button>Yes, apply</button><button>Cancel</button><button hidden>Try again</button></div>
-          </div>
         </section>
         <div id="cost" class="cost-panel">
           <div class="eyebrow"><i></i>02 / Pricing · 72 sessions</div>

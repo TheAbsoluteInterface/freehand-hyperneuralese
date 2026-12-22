@@ -92,20 +92,3 @@ metrics.forEach((button, index) => {
   });
 });
 $('.metric-switch').hidden = false;
-
-const demoActions = $('.demo-actions');
-const demoPrompt = $('#choice').textContent;
-const demoMessages = [
-  'Demo: 254 → 255 approved. No second request. No files changed.',
-  'Demo: cancelled. No second request. No files changed.',
-  demoPrompt
-];
-demoActions.hidden = false;
-[...demoActions.children].forEach((button, index) => {
-  button.onclick = () => {
-    $('#choice').textContent = demoMessages[index];
-    const reset = index === 2;
-    [...demoActions.children].forEach((b, i) => { b.hidden = i === 2 ? reset : !reset; });
-    demoActions.querySelector('button:not([hidden])').focus();
-  };
-});

@@ -14,7 +14,7 @@
 
 *DeepSeek Flash · Full-session tokens. Italics show estimated total USD for each row at $1 input, $0.10 cached input and $5 output per million tokens, not provider prices. Passes show focused vs full file. [Change the rates](https://theabsoluteinterface.github.io/freehand-hyperneuralese/#cost).*
 
-**Start `hyperhand` and just ask.** Try “Fix shipping_cost and page_ids in src/lib.rs. Pages start at one.” Choose **One call** for a focused diff. Apply it or keep the original without paying for a second request. [More examples](#just-ask) · [Interactive demo](https://theabsoluteinterface.github.io/freehand-hyperneuralese/#review) · [Compare reductions](https://theabsoluteinterface.github.io/freehand-hyperneuralese/#benchmarks)
+**Start `hyperhand` and just ask.** Try “Fix shipping_cost and page_ids in src/lib.rs. Pages start at one.” Choose **One call** for a focused diff. Apply it or keep the original without paying for a second request. [More examples](#just-ask) · [Compare reductions](https://theabsoluteinterface.github.io/freehand-hyperneuralese/#benchmarks)
 
 ## Rust benchmarks
 
